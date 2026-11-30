@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://kcdt3cc8b0ph"
-path="res://.godot/imported/generic_guy.glb-377a37d623c66d95f29db6346285cdbe.scn"
+path="res://.godot/imported/generic_guy.glb-052d34fcd3f4e953664048889baa702e.scn"
 
 [deps]
 
-source_file="res://humanoid_demo/generic_guy.glb"
-dest_files=["res://.godot/imported/generic_guy.glb-377a37d623c66d95f29db6346285cdbe.scn"]
+source_file="res://gde_test/assets/humanoid/models/generic_guy.glb"
+dest_files=["res://.godot/imported/generic_guy.glb-052d34fcd3f4e953664048889baa702e.scn"]
 
 [params]
 

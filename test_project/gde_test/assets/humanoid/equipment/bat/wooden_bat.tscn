@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="PackedScene" path="res://humanoid_demo/bat/bat.fbx" id="1"]
+[ext_resource type="PackedScene" path="res://gde_test/assets/humanoid/equipment/bat/bat.fbx" id="1"]
 
 [node name="WoodenBat" type="Node3D"]
 

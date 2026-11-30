@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://e1tfdnlwl872"
-path="res://.godot/imported/pistol.glb-570af7040414434e945e1eaceed68d6e.scn"
+uid="uid://uiqdssycb2qv"
+path="res://.godot/imported/revolver.glb-6eaef820585040b2593291cf29752ee1.scn"
 
 [deps]
 
-source_file="res://humanoid_demo/pistol.glb"
-dest_files=["res://.godot/imported/pistol.glb-570af7040414434e945e1eaceed68d6e.scn"]
+source_file="res://gde_test/assets/humanoid/equipment/revolver.glb"
+dest_files=["res://.godot/imported/revolver.glb-6eaef820585040b2593291cf29752ee1.scn"]
 
 [params]
 

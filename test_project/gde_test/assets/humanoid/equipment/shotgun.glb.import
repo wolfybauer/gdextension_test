@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dd8bce8gmfts5"
-path="res://.godot/imported/shotgun.glb-c58fd2d8f9498b1c8ef8b894fd72cbf3.scn"
+path="res://.godot/imported/shotgun.glb-bcdac351776b5ca0cb1be0355dbd9718.scn"
 
 [deps]
 
-source_file="res://humanoid_demo/shotgun.glb"
-dest_files=["res://.godot/imported/shotgun.glb-c58fd2d8f9498b1c8ef8b894fd72cbf3.scn"]
+source_file="res://gde_test/assets/humanoid/equipment/shotgun.glb"
+dest_files=["res://.godot/imported/shotgun.glb-bcdac351776b5ca0cb1be0355dbd9718.scn"]
 
 [params]
 

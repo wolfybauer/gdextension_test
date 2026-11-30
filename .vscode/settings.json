@@ -86,7 +86,7 @@
     "build_profile.json":true,
     "dont_touch.txt":true,
     "LICENSE":true,
-    "README.md":true,
+    // "README.md":true,
     // "SConstruct":true,
     ".gitignore":true,
     ".github":true,

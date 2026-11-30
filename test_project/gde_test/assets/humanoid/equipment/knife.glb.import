@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://fbss706prwbf"
-path="res://.godot/imported/grenade.glb-b3cde3c375edeb2abab8d178b27a4e86.scn"
+uid="uid://haibpgdjk3yc"
+path="res://.godot/imported/knife.glb-d8b57e71548b949b1a2c29515472b715.scn"
 
 [deps]
 
-source_file="res://humanoid_demo/grenade.glb"
-dest_files=["res://.godot/imported/grenade.glb-b3cde3c375edeb2abab8d178b27a4e86.scn"]
+source_file="res://gde_test/assets/humanoid/equipment/knife.glb"
+dest_files=["res://.godot/imported/knife.glb-d8b57e71548b949b1a2c29515472b715.scn"]
 
 [params]
 

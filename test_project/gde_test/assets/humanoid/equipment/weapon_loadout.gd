@@ -1,20 +1,16 @@
 extends RefCounted
 
-const MODELS := [
-	{"scene": preload("res://humanoid_demo/psx_characters/extras/male/Character_Sheriff_N.fbx"), "name": "Sheriff", "positive_z": true},
-	{"scene": preload("res://humanoid_demo/generic_guy.glb"), "name": "Generic", "positive_z": true},
-	{"scene": preload("res://humanoid_demo/skullguy1.glb"), "name": "Skullguy", "positive_z": false},
-]
+const GENERIC_MODEL_PATH := "res://gde_test/assets/humanoid/models/generic_guy.glb"
 const GRIP_FILE := "user://humanoid_grips.cfg"
 
 const WEAPONS := [
-	{"scene": preload("res://humanoid_demo/pistol.glb"), "muzzle": Vector3(0, 0.082, -0.217), "name": "Pistol", "stance": &"pistol", "cooldown": 0.2, "automatic": false, "recoil": 0.32, "spread": 1.0},
-	{"scene": preload("res://humanoid_demo/revolver.glb"), "muzzle": Vector3(0, 0.085, -0.313), "name": "Revolver", "stance": &"pistol", "cooldown": 0.3, "automatic": false, "recoil": 0.42, "spread": 1.5},
-	{"scene": preload("res://humanoid_demo/shotgun.glb"), "muzzle": Vector3(0, 0.044, -0.785), "name": "Shotgun", "stance": &"twohand", "cooldown": 0.35, "automatic": false, "recoil": 0.52, "spread": 2.0},
-	{"scene": preload("res://humanoid_demo/smg.glb"), "muzzle": Vector3(0, 0.087, -0.371), "name": "SMG", "stance": &"pistol", "cooldown": 0.1, "automatic": true, "recoil": 0.24, "spread": 2.5},
-	{"scene": preload("res://humanoid_demo/knife.glb"), "name": "Knife", "stance": &"melee", "cooldown": 0.2, "automatic": false, "recoil": 0.0},
-	{"scene": preload("res://humanoid_demo/bat/wooden_bat.tscn"), "name": "Wooden Bat", "stance": &"bat", "cooldown": 0.0, "automatic": false, "recoil": 0.0},
-	{"scene": preload("res://humanoid_demo/grenade.tscn"), "name": "Grenade", "stance": &"carry", "cooldown": 0.0, "automatic": false, "recoil": 0.0},
+	{"scene": preload("res://gde_test/assets/humanoid/equipment/pistol.glb"), "muzzle": Vector3(0, 0.082, -0.217), "name": "Pistol", "stance": &"pistol", "cooldown": 0.2, "automatic": false, "recoil": 0.32, "spread": 1.0},
+	{"scene": preload("res://gde_test/assets/humanoid/equipment/revolver.glb"), "muzzle": Vector3(0, 0.085, -0.313), "name": "Revolver", "stance": &"pistol", "cooldown": 0.3, "automatic": false, "recoil": 0.42, "spread": 1.5},
+	{"scene": preload("res://gde_test/assets/humanoid/equipment/shotgun.glb"), "muzzle": Vector3(0, 0.044, -0.785), "name": "Shotgun", "stance": &"twohand", "cooldown": 0.35, "automatic": false, "recoil": 0.52, "spread": 2.0},
+	{"scene": preload("res://gde_test/assets/humanoid/equipment/smg.glb"), "muzzle": Vector3(0, 0.087, -0.371), "name": "SMG", "stance": &"pistol", "cooldown": 0.1, "automatic": true, "recoil": 0.24, "spread": 2.5},
+	{"scene": preload("res://gde_test/assets/humanoid/equipment/knife.glb"), "name": "Knife", "stance": &"melee", "cooldown": 0.2, "automatic": false, "recoil": 0.0},
+	{"scene": preload("res://gde_test/assets/humanoid/equipment/bat/wooden_bat.tscn"), "name": "Wooden Bat", "stance": &"bat", "cooldown": 0.0, "automatic": false, "recoil": 0.0},
+	{"scene": preload("res://gde_test/assets/humanoid/equipment/grenade.tscn"), "name": "Grenade", "stance": &"carry", "cooldown": 0.0, "automatic": false, "recoil": 0.0},
 ]
 # Mounts are Skullguy grip/stow, then generic grip/stow.
 const WEAPON_MOUNTS := {
@@ -76,6 +72,8 @@ static func read_grip_profile(model: PackedScene, setup: Dictionary, positive_z:
 	var file := ConfigFile.new()
 	if model and file.load(GRIP_FILE) == OK:
 		var section := model.resource_path + ":" + String(setup.name)
+		if not file.has_section(section) and model.resource_path == GENERIC_MODEL_PATH:
+			section = "res://humanoid_demo/generic_guy.glb:" + String(setup.name)
 		for key in profile:
 			var saved = file.get_value(section, key, profile[key])
 			if typeof(saved) == typeof(profile[key]):

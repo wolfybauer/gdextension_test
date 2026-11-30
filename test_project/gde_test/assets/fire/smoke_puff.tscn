@@ -1,6 +1,6 @@
 [gd_scene load_steps=13 format=3 uid="uid://dnma30qc8jcvk"]
 
-[ext_resource type="Shader" uid="uid://c0sf82gbq5024" path="res://shaders/shader_basic_cloud.tres" id="1_t8elp"]
+[ext_resource type="Shader" path="res://gde_test/assets/fire/shader_basic_cloud.tres" id="1_t8elp"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_yg62m"]
 render_priority = 0

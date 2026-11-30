@@ -1,7 +1,7 @@
 extends RigidCharacterBody3D
 
-const Loadout = preload("../demo_loadout.gd")
-const Combat = preload("../demo_combat.gd")
+const Loadout = preload("res://gde_test/assets/humanoid/equipment/weapon_loadout.gd")
+const Combat = preload("res://gde_test/assets/humanoid/combat/queries.gd")
 
 # The first six profiles correspond to the demo loadout. Index six is unarmed.
 const PROFILES := [

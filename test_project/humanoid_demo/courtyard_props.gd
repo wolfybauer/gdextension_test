@@ -1,6 +1,6 @@
 extends Node3D
 
-const BURNABLE_CRATE = preload("demo_burnable_crate.tscn")
+const BURNABLE_CRATE = preload("burnable_crate.tscn")
 const STEEL := Color(0.22, 0.33, 0.40)
 const EDGE := Color(0.93, 0.60, 0.17)
 const CRATE := Color(0.63, 0.38, 0.20)

@@ -17,7 +17,7 @@ func _func_godot_apply_properties(properties: Dictionary) -> void:
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	add_to_group("demo_burnable")
+	add_to_group("destructible")
 	add_to_group("fade_obj")
 	fracture = DestronoiNode.new()
 	add_child(fracture)

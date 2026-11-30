@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://d2bq15wngiumr"
-path="res://.godot/imported/smg.glb-28689af08b1ced37e8839fd49dc752fb.scn"
+path="res://.godot/imported/smg.glb-1c52e973fa06c8b49bf8e56dbbb7cb59.scn"
 
 [deps]
 
-source_file="res://humanoid_demo/smg.glb"
-dest_files=["res://.godot/imported/smg.glb-28689af08b1ced37e8839fd49dc752fb.scn"]
+source_file="res://gde_test/assets/humanoid/equipment/smg.glb"
+dest_files=["res://.godot/imported/smg.glb-1c52e973fa06c8b49bf8e56dbbb7cb59.scn"]
 
 [params]
 

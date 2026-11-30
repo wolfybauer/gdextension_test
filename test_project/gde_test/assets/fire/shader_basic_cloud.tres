@@ -1,6 +1,14 @@
-[gd_resource type="VisualShader" load_steps=13 format=3 uid="uid://c0sf82gbq5024"]
+[gd_resource type="VisualShader" load_steps=14 format=3 uid="uid://c0sf82gbq5024"]
 
-[ext_resource type="Texture2D" uid="uid://xcysn8n6egj5" path="res://elements/explosion/textures/T_PerlinNoise_46_inv.png" id="1_cynj6"]
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_cloud"]
+noise_type = 3
+frequency = 0.028
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_cloud"]
+width = 128
+height = 128
+seamless = true
+noise = SubResource("FastNoiseLite_cloud")
 
 [sub_resource type="VisualShaderNodeVectorOp" id="VisualShaderNodeVectorOp_7a6y2"]
 default_input_values = [0, Vector2(0, 0), 1, Vector2(0, 1)]
@@ -27,7 +35,7 @@ input_name = "normal"
 
 [sub_resource type="VisualShaderNodeTexture" id="VisualShaderNodeTexture_s5vq1"]
 expanded_output_ports = [0]
-texture = ExtResource("1_cynj6")
+texture = SubResource("NoiseTexture2D_cloud")
 texture_type = 1
 
 [sub_resource type="VisualShaderNodeVectorOp" id="VisualShaderNodeVectorOp_bsnhh"]

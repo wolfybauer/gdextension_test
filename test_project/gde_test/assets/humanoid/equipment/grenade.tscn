@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://boqhaf1m18stf"]
 
-[ext_resource type="PackedScene" uid="uid://fbss706prwbf" path="res://humanoid_demo/grenade.glb" id="1_mshy6"]
+[ext_resource type="PackedScene" uid="uid://fbss706prwbf" path="res://gde_test/assets/humanoid/equipment/grenade.glb" id="1_mshy6"]
 
 [sub_resource type="StandardMaterial3D" id="Material"]
 albedo_color = Color(0.29, 0.34, 0.19, 1)

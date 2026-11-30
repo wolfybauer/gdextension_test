@@ -1,6 +1,8 @@
 extends Node3D
 
-const Loadout = preload("demo_loadout.gd")
+const Models = preload("character_models.gd")
+
+const Loadout = preload("res://gde_test/assets/humanoid/equipment/weapon_loadout.gd")
 const VECTOR_FIELDS := {
 	"hand_position": "Right-hand offset",
 	"hand_rotation": "Right-hand rotation (°)",
@@ -30,7 +32,7 @@ var rebuilding := false
 
 func _ready() -> void:
 	_row("Model", model_picker)
-	for model in Loadout.MODELS:
+	for model in Models.MODELS:
 		model_picker.add_item(model.name)
 	model_picker.item_selected.connect(func(_index: int) -> void: _load_selection())
 	_row("Weapon", weapon_picker)
@@ -100,7 +102,7 @@ func _load_selection() -> void:
 	if weapon:
 		rig.set_bat_grip(null)
 		weapon.free()
-	selected_model = Loadout.MODELS[model_picker.selected]
+	selected_model = Models.MODELS[model_picker.selected]
 	setup = Loadout.WEAPONS[weapon_picker.selected]
 	rig.load_model(selected_model.scene, selected_model.positive_z)
 	weapon = setup.scene.instantiate()

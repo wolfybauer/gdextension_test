@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c62v71fn1bpj"]
 
-[ext_resource type="Script" uid="uid://2ck1rkf1gxq4" path="res://humanoid_demo/bullet_tracer.gd" id="1"]
+[ext_resource type="Script" uid="uid://2ck1rkf1gxq4" path="res://gde_test/assets/humanoid/combat/bullet_tracer.gd" id="1"]
 
 [sub_resource type="Curve" id="Curve_width"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.12), 0.0, 0.0, 0, 0]

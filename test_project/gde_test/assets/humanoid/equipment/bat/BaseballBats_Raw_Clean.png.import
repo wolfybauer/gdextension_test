@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ha7ukltp8act"
-path.s3tc="res://.godot/imported/BaseballBats_Raw_Clean.png-bd1131c12f715b8b9716230b56a254bc.s3tc.ctex"
+path.s3tc="res://.godot/imported/BaseballBats_Raw_Clean.png-bd9530915e97e983546d15022cbb9df4.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://humanoid_demo/bat/BaseballBats_Raw_Clean.png"
-dest_files=["res://.godot/imported/BaseballBats_Raw_Clean.png-bd1131c12f715b8b9716230b56a254bc.s3tc.ctex"]
+source_file="res://gde_test/assets/humanoid/equipment/bat/BaseballBats_Raw_Clean.png"
+dest_files=["res://.godot/imported/BaseballBats_Raw_Clean.png-bd9530915e97e983546d15022cbb9df4.s3tc.ctex"]
 
 [params]
 

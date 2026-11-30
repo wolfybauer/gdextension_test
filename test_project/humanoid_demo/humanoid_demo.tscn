@@ -1,12 +1,10 @@
 [gd_scene format=3 uid="uid://ct4ccemmle6io"]
 
 [ext_resource type="Script" uid="uid://ct2uqannuk7t8" path="res://humanoid_demo/humanoid_demo.gd" id="1"]
-[ext_resource type="PackedScene" path="res://gde_test/assets/humanoid/humanoid.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://gde_test/assets/humanoid/humanoid_3d.tscn" id="2"]
 [ext_resource type="PackedScene" uid="uid://cymglhtsfnbjo" path="res://humanoid_demo/psx_characters/extras/male/Character_Sheriff_N.fbx" id="3"]
-[ext_resource type="PackedScene" path="res://gde_test/assets/blood/blood_controller.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://humanoid_demo/meleeguy_level/level.tscn" id="5"]
 
-[sub_resource type="CapsuleShape3D" id="PlayerShape"]
 
 [node name="HumanoidDemo" type="Node3D" unique_id=1832707396]
 script = ExtResource("1")
@@ -18,28 +16,11 @@ imported_ambient_energy = 0.1
 [node name="Enemies" type="Node3D" parent="." unique_id=325732888]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.717083, 0, -26.858706)
 
-[node name="Player" type="RigidCharacterBody3D" parent="." unique_id=1199416492 groups=["map_player"]]
-impact_energy_threshold = 8.0
-safe_landing_speed = 8.0
-acceleration_magnitude = 28.0
-platform_move_with = false
+[node name="Player" parent="." unique_id=1199416492 groups=["map_player"] instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.06, 0)
-collision_mask = 3
-mass = 4.0
-can_sleep = false
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=886321347]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-shape = SubResource("PlayerShape")
-
-[node name="Humanoid" parent="Player" unique_id=943200967 instance=ExtResource("2")]
 model_scene = ExtResource("3")
-faces_positive_z = true
-
-[node name="Controller" type="HumanoidController3D" parent="Player" unique_id=115764677]
-fall_animation_delay = 0.25
-
-[node name="BloodController" parent="Player" unique_id=1662816989 instance=ExtResource("4")]
+automatic_step = false
+attack_target_group = &"hostile"
 
 [node name="FadeTarget" type="Marker3D" parent="Player" unique_id=293431555]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5272598, 0)

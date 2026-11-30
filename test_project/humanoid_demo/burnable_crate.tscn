@@ -1,6 +1,6 @@
 [gd_scene load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://humanoid_demo/demo_burnable_crate.gd" id="1"]
+[ext_resource type="Script" path="res://humanoid_demo/burnable_crate.gd" id="1"]
 [ext_resource type="Texture2D" path="res://misc/woodcrate.jpg" id="2"]
 
 [sub_resource type="StandardMaterial3D" id="Wood"]
@@ -14,7 +14,7 @@ size = Vector3(1, 1.2, 1)
 [sub_resource type="BoxShape3D" id="Hull"]
 size = Vector3(1, 1.2, 1)
 
-[node name="BurnableCrate" type="RigidBody3D" groups=["fade_obj", "demo_burnable"]]
+[node name="BurnableCrate" type="RigidBody3D" groups=["fade_obj", "destructible"]]
 collision_mask = 3
 mass = 5.0
 script = ExtResource("1")
