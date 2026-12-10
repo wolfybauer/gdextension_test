@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="FadeWall3D" inherits="StaticBody3D">
+	<members>
+		<member name="rendering/global_render_priority" type="int" setter="set_global_render_priority" getter="get_global_render_priority">
+			Shared draw priority for faded wall materials. Higher priorities draw later.
+		</member>
+		<member name="rendering/global_y_margin" type="float" setter="set_global_y_margin" getter="get_global_y_margin">
+			Shared vertical margin in meters used to decide whether the target is on the wall’s level.
+		</member>
+		<member name="rendering/margin_override_enable" type="bool" setter="set_margin_override_enable" getter="get_margin_override_enable">
+			Uses this wall’s vertical margin in place of the shared margin.
+		</member>
+		<member name="rendering/priority_override_enable" type="bool" setter="set_priority_override_enable" getter="get_priority_override_enable">
+			Uses this wall’s draw priority in place of the shared priority.
+		</member>
+		<member name="rendering/render_priority_override" type="int" setter="set_render_priority_override" getter="get_render_priority_override">
+			Draw priority for this wall when its priority override is enabled.
+		</member>
+		<member name="rendering/y_margin_override" type="float" setter="set_y_margin_override" getter="get_y_margin_override">
+			Vertical margin in meters for this wall when its margin override is enabled.
+		</member>
+	</members>
+</class>

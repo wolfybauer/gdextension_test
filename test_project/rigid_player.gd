@@ -3,10 +3,15 @@ extends RigidCharacterBody3D
 const ROTATION_SPEED:float = 6.0 
 const SMOOTH_ACCELERATION_CURVE = preload("res://smooth_acceleration_curve.tres")
 
+## Maximum movement speed in meters per second.
 @export var speed:float = 8.0
+## Linear damping applied while braking on the ground.
 @export var damp:float = 15.0
+## Target jump height in meters.
 @export var jump_height:float = 2.0
+## Fraction of upward velocity removed when jump is released early.
 @export_range(0.05, 0.6, 0.05) var jump_cut:float = 0.8
+## Response rate for turning the player to face movement.
 @export_range(1.0, 20.0, 1.0) var rotation_speed:float = 7.0
 
 @onready var camera_pivot: Node3D = $CameraPivot
@@ -23,9 +28,11 @@ var _jump_released:bool = false
 enum animation_state {IDLE,RUNNING,JUMPING}
 var player_animation_state : animation_state = animation_state.IDLE
 
-#### GRABBING ####
+## Maximum reach in meters for grabbing a rigid body.
 @export var grab_distance: float = 2.0
+## Spring strength pulling a grabbed object toward its hold point.
 @export var grab_strength: float = 120.0
+## Velocity damping applied to the grabbed object.
 @export var grab_damping: float = 18.0
 
 var grabbed_body: RigidBody3D = null

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="FadeFloor3D" inherits="StaticBody3D">
+	<members>
+		<member name="rendering/global_y_margin" type="float" setter="set_global_y_margin" getter="get_global_y_margin">
+			Shared vertical clearance in meters the target must be below a floor before it can hide.
+		</member>
+		<member name="rendering/margin_override_enable" type="bool" setter="set_margin_override_enable" getter="get_margin_override_enable">
+			Uses this floor’s vertical clearance in place of the shared clearance.
+		</member>
+		<member name="rendering/y_margin_override" type="float" setter="set_y_margin_override" getter="get_y_margin_override">
+			Vertical clearance in meters for this floor when its margin override is enabled.
+		</member>
+	</members>
+</class>

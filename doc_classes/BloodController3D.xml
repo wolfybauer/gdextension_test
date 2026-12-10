@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="BloodController3D" inherits="Node3D">
+	<members>
+		<member name="splat_y_offset" type="float" setter="set_splat_y_offset" getter="get_splat_y_offset">
+			Vertical offset in meters from the actor origin to the particle burst.
+		</member>
+		<member name="splatter_scene" type="PackedScene" setter="set_splatter_scene" getter="get_splatter_scene">
+			Particle scene instantiated at the splatter origin when blood is emitted.
+		</member>
+		<member name="stain_scale" type="float" setter="set_stain_scale" getter="get_stain_scale">
+			Overall size multiplier for the ground stain.
+		</member>
+		<member name="stain_textures" type="Texture2D[]" setter="set_stain_textures" getter="get_stain_textures">
+			Pool of textures randomly selected for ground stains. Leave empty to skip stains.
+		</member>
+		<member name="stain_timeout" type="float" setter="set_stain_timeout" getter="get_stain_timeout">
+			Seconds before a spawned ground stain is removed.
+		</member>
+		<member name="stain_y_offset" type="float" setter="set_stain_y_offset" getter="get_stain_y_offset">
+			Vertical offset in meters from the actor origin to the ground stain.
+		</member>
+	</members>
+</class>

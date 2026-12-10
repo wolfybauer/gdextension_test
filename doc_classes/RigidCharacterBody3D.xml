@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="RigidCharacterBody3D" inherits="RigidBody3D">
+	<members>
+		<member name="acceleration_magnitude" type="float" setter="set_acceleration_magnitude" getter="get_acceleration_magnitude">
+			Acceleration scale used to drive the body toward its target velocity, in meters per second squared.
+		</member>
+		<member name="ceiling_min_angle" type="float" setter="set_ceiling_min_angle_rad" getter="get_ceiling_min_angle_rad">
+			Minimum angle from the up direction for a contact above the neck to count as a ceiling. Shown in degrees.
+		</member>
+		<member name="floor_constant_speed" type="bool" setter="set_floor_constant_speed" getter="get_floor_constant_speed">
+			Keeps the target movement speed on slopes. Disable to reduce target speed when walking uphill.
+		</member>
+		<member name="floor_knee_height" type="float" setter="set_floor_knee_height" getter="get_floor_knee_height">
+			Local height in meters above which steep contacts can count as wall contacts, up to the neck height.
+		</member>
+		<member name="floor_max_angle" type="float" setter="set_floor_max_angle_rad" getter="get_floor_max_angle_rad">
+			Maximum angle from the up direction for walkable floor contacts. Shown in degrees.
+		</member>
+		<member name="floor_stop_on_slope" type="bool" setter="set_floor_stop_on_slope" getter="get_floor_stop_on_slope">
+			Applies a counterforce against gravity along walkable slopes.
+		</member>
+		<member name="impact_energy_threshold" type="float" setter="set_impact_energy_threshold" getter="get_impact_energy_threshold">
+			Minimum collision energy in joules for damage from moving rigid props. Zero disables prop impact damage.
+		</member>
+		<member name="max_step_height" type="float" setter="set_max_step_height" getter="get_max_step_height">
+			Maximum rise in meters for an automatic step onto a static ledge while grounded. Requires clearance and a walkable landing. Zero disables automatic stepping.
+		</member>
+		<member name="neck_height" type="float" setter="set_neck_height" getter="get_neck_height">
+			Local height in meters above which steep contacts can count as ceiling contacts.
+		</member>
+		<member name="platform_move_with" type="bool" setter="set_platform_move_with" getter="get_platform_move_with">
+			Follows an [AnimatableBody3D] platform by parenting to it while supported.
+		</member>
+		<member name="platform_on_exit" type="int" setter="set_platform_on_exit" getter="get_platform_on_exit">
+			Controls how platform velocity is inherited on departure: full velocity, upward velocity only, or none.
+		</member>
+		<member name="safe_landing_speed" type="float" setter="set_safe_landing_speed" getter="get_safe_landing_speed">
+			Downward speed in meters per second above which a landing can deal damage. Zero disables landing damage.
+		</member>
+		<member name="target_velocity" type="Vector3" setter="set_target_velocity" getter="get_target_velocity">
+			Desired movement velocity in world space, in meters per second. Set this before calling [method move_and_slide].
+		</member>
+		<member name="up_direction" type="Vector3" setter="set_up_direction" getter="get_up_direction">
+			Upward direction used to classify contacts and measure step height. Use a unit vector.
+		</member>
+	</members>
+</class>

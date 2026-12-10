@@ -1,10 +1,13 @@
 class_name CutawayController3D
 extends Node3D
 
-## Target origin is at the character's feet. Uses the viewport's active camera.
+## Body to keep visible from the active viewport camera. Its origin should be at foot level.
 @export var target: PhysicsBody3D
+## Enables camera and overhead cutaways. Disable to restore affected surfaces and objects.
 @export var enabled := true
+## Maximum distance in meters to search upward for overhead floors.
 @export_range(1, 200, 1, "suffix:m") var overhead_range := 40.0
+## Seconds to keep a cutaway active after it stops blocking a probe. Reduces edge flicker.
 @export_range(0, 1, 0.01, "suffix:s") var hold_seconds := 0.10
 
 # Each state stores current pixel coverage (x) and seconds of hold remaining (y).

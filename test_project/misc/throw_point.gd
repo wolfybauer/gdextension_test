@@ -1,10 +1,13 @@
 class_name ThrowPoint
 extends Node3D
 
+## Texture used for the trajectory marker.
 @export var marker_tex:Texture = null
 #@export var throw_scene:PackedScene = null
 
+## Thickness of the trajectory preview lines.
 @export var thickness:float = 10.0
+## Colors cycled through the trajectory preview segments.
 @export var colors:Array[Color] = [Color.NAVAJO_WHITE, Color.INDIAN_RED]
 
 @onready var marker:Decal = null

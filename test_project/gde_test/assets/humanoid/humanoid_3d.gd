@@ -11,22 +11,31 @@ const Combat = preload("combat/queries.gd")
 const Throwing = preload("combat/throwing.gd")
 const Tracer = preload("combat/bullet_tracer.tscn")
 
+## Rigged model scene used for this actor. It needs the shared humanoid skeleton profile.
 @export var model_scene: PackedScene = preload("models/generic_guy.glb")
+## Enable for models whose forward axis is positive Z. Selects the matching animation libraries.
 @export var faces_positive_z := true
+## Weapon slot equipped at startup. Use -1 for unarmed, then 0–6 for pistol, revolver, shotgun, SMG, knife, bat, and grenade.
 @export_range(-1, 6) var starting_weapon := 0
+## Runs the humanoid controller every physics tick. Disable when your game calls step(delta) itself.
 @export var automatic_step := true
+## Fraction of regular movement speed while aiming. One keeps full speed.
 @export_range(0.0, 1.0, 0.01) var aim_move_speed_multiplier := 0.75:
 	set(value):
 		aim_move_speed_multiplier = value
 		if controller:
 			controller.aim_move_speed_multiplier = value
+## Seconds of falling before an unintended fall starts the animation. Intentional jumps animate immediately.
 @export_range(0.0, 2.0, 0.01, "suffix:s") var fall_animation_delay := 0.25:
 	set(value):
 		fall_animation_delay = value
 		if controller:
 			controller.fall_animation_delay = value
+## Health restored on spawn and when restore_health() is called.
 @export var max_health := 12
+## Seconds between hit reactions. Damage can still reduce health during this interval.
 @export var hit_recovery := 0.4
+## Group whose members can take damage from this actor. Destructible props are also valid targets.
 @export var attack_target_group := &"humanoid"
 
 @onready var rig = $Humanoid

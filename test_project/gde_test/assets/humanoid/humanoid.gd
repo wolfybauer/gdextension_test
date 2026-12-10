@@ -8,12 +8,19 @@ const PLUS_Z_LEGS = preload("animations/lib3_all_legs.res")
 const MINUS_Z_TORSO = preload("animations/lib3r_all_torso.res")
 const MINUS_Z_LEGS = preload("animations/lib3r_all_legs.res")
 
+## Rigged model scene to load at startup. Leave empty when a parent actor supplies the model.
 @export var model_scene: PackedScene
+## Enable for models whose forward axis is positive Z. Selects the matching default animation libraries.
 @export var faces_positive_z := false
+## Optional upper-body animation library. Leave empty to use the bundled library for the selected facing.
 @export var torso_library: AnimationLibrary
+## Optional lower-body animation library. Leave empty to use the bundled library for the selected facing.
 @export var legs_library: AnimationLibrary
+## Skeleton bone rotated to aim the upper body.
 @export var chest_bone := &"Chest"
+## Skeleton bone that carries the active item.
 @export var hand_bone := &"RightHand"
+## Skeleton bone that carries the holstered item.
 @export var stow_bone := &"Spine"
 
 var bat_grip: BatGrip

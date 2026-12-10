@@ -1,13 +1,19 @@
 @tool
 extends AnimatableBody3D
 
+## Local movement direction from closed to open.
 @export var motion := Vector3.UP
+## Distance in meters between resting and open positions.
 @export var travel := 1.0
+## Movement speed in meters per second.
 @export var speed := 3.0
+## Seconds the mover waits before returning to its resting position.
 @export var wait_time := 1.0
+## Marks the mover as a lift.
 @export var lift := false
 var rest := Vector3.ZERO
 var open := Vector3.ZERO
+## Local brush bounds used to detect players near the mover.
 @export var bounds := AABB()
 var nearby_time := 0.0
 var moving := false

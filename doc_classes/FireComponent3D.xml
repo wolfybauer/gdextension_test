@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<class name="FireComponent3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+<class xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="FireComponent3D" inherits="Node3D" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
 	<brief_description>
 	</brief_description>
 	<description>
@@ -22,24 +22,37 @@
 	</methods>
 	<members>
 		<member name="disabled" type="bool" setter="set_disabled" getter="get_disabled" default="false">
+			Pauses the component’s per-frame fire simulation.
 		</member>
 		<member name="max_hp" type="int" setter="set_max_hp" getter="get_max_hp" default="45">
+			Starting hit points per fire cell, affecting how long each cell burns.
 		</member>
 		<member name="override_emitter" type="PackedScene" setter="set_override_emitter" getter="get_override_emitter">
+			Optional flame emitter scene for this component. Clear it to use the default emitter.
 		</member>
 		<member name="resolution" type="Vector3i" setter="set_resolution" getter="get_resolution" default="Vector3i(3, 3, 3)">
+			Number of fire simulation cells along each local axis. Higher values give finer spread at greater cost.
 		</member>
-		<member name="static/default_emitter" type="PackedScene" setter="set_default_emitter" getter="get_default_emitter">
+		<member name="spread_damage" type="int" setter="set_spread_damage" getter="get_spread_damage">
+			Damage rate used to ignite neighboring cells and calculate damage to the host.
+		</member>
+		<member name="spread_margin" type="float" setter="set_spread_margin" getter="get_spread_margin">
+			Distance in meters added around burning cells when checking for nearby flammable components.
 		</member>
 		<member name="static/s_fire_collision_layer" type="int" setter="set_fire_collision_layer" getter="get_fire_collision_layer" default="30">
+			Shared zero-based physics layer index for detecting burning areas.
 		</member>
 		<member name="static/s_flammable_collision_layer" type="int" setter="set_flammable_collision_layer" getter="get_flammable_collision_layer" default="31">
+			Shared zero-based physics layer index for detecting flammable areas.
 		</member>
 		<member name="static/s_spread_budget" type="int" setter="set_spread_budget" getter="get_spread_budget" default="20">
+			Shared ignition budget configured in the editor. Each burning cell uses one slot until it goes out.
 		</member>
 		<member name="torch" type="bool" setter="set_torch" getter="get_torch" default="false">
+			Makes this component a persistent fire source that ignites at startup and uses cells that do not burn out.
 		</member>
 		<member name="visible_debug" type="bool" setter="set_visible_debug" getter="get_visible_debug" default="false">
+			Shows the fire cell debug visualization.
 		</member>
 	</members>
 	<signals>

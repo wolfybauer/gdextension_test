@@ -1,5 +1,6 @@
 extends RigidBody3D
 
+## Starting health before the crate fractures.
 @export var health := 75
 
 @onready var fire: FireComponent3D = $FireComponent

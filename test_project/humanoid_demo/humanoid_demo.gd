@@ -25,20 +25,28 @@ const MAP_CAMERA_MIN_DISTANCE := 1.0
 const MAP_CAMERA_MAX_DISTANCE := 32.0
 const PSX_POOL := "res://humanoid_demo/psx_characters"
 
+## Minimum distance in meters from the follow point to the camera. The camera moves farther out as needed to clear the map.
 @export_range(1.0, 32.0, 0.1, "suffix:m") var imported_camera_distance := 7.0
+## Index of this scene in the F9 level rotation.
 @export var level_index := 0
+## Horizontal camera follow time in seconds. Higher values increase lag. Zero follows immediately.
 @export_range(0.0, 0.5, 0.01, "suffix:s") var camera_follow_time := 0.2
+## Vertical camera follow time in seconds. Higher values soften height changes such as stairs. Zero follows immediately.
 @export_range(0.0, 0.5, 0.01, "suffix:s") var camera_vertical_follow_time := 0.32
+## Ambient light energy applied to imported levels.
 @export_range(0.0, 2.0, 0.05) var imported_ambient_energy := 0.75
 
+## Multiplier for enemy aiming error. Zero removes that source of spread.
 @export_range(0.0, 3.0, 0.05) var enemy_aim_error_scale := 1.0:
 	set(value):
 		enemy_aim_error_scale = value
 		_update_enemy_difficulty()
+## Multiplier for time between enemy attacks. Higher values slow their attack cadence.
 @export_range(0.25, 3.0, 0.05) var enemy_attack_interval_scale := 1.2:
 	set(value):
 		enemy_attack_interval_scale = value
 		_update_enemy_difficulty()
+## Seconds between player hit reactions. Damage still reduces health during the interval.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var player_hit_recovery := 0.4:
 	set(value):
 		player_hit_recovery = value

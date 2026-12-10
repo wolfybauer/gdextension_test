@@ -6,7 +6,9 @@ extends StaticBody3D
 const PROBE_LAYER := 1 << 18
 const MATERIAL_SHADER_PATH := "res://gde_test/assets/cutaway/map_cutaway.gdshader"
 
+## Fraction of pixels kept when the surface fades. Zero hides it and one keeps it opaque.
 @export_range(0, 1, 0.01) var remaining_coverage := 0.0
+## Auto treats thin horizontal geometry as a floor. Wall uses camera probes and Floor also participates in overhead story cutaways.
 @export_enum("Auto", "Wall", "Floor") var role := 0
 # The controller rebuilds its floor graph when a map is loaded or unloaded.
 static var layout_version := 0

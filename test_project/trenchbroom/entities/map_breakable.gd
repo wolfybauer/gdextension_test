@@ -1,8 +1,11 @@
 @tool
 extends RigidBody3D
 
+## Starting health before the brush fractures.
 @export var health := 75
+## Adds a fire component so the brush can ignite and spread fire.
 @export var burnable := false
+## Ignites the brush on startup when burnable is enabled.
 @export var start_fire := false
 var fire: FireComponent3D
 var fracture: DestronoiNode

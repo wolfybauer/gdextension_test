@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<class name="DestronoiNode" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+<class xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="DestronoiNode" inherits="Node" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
 	<brief_description>
 		Destructable component
 	</brief_description>
@@ -20,12 +20,16 @@
 	</methods>
 	<members>
 		<member name="granularity" type="int" setter="set_granularity" getter="get_granularity" default="5">
+			Subdivision depth for fracturing. Higher values produce more and smaller shards.
 		</member>
 		<member name="inner_material" type="Material" setter="set_inner_material" getter="get_inner_material">
+			Material for the freshly exposed fracture faces.
 		</member>
 		<member name="persistence" type="float" setter="set_persistence" getter="get_persistence" default="1.0">
+			Shard lifetime in seconds. A value of zero or less keeps the shards indefinitely.
 		</member>
 		<member name="tangible_shards" type="bool" setter="set_tangible_shards" getter="get_tangible_shards" default="false">
+			Gives the fragments physics collision shapes so they can interact with the world.
 		</member>
 	</members>
 </class>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="HumanoidController3D" inherits="Node">
+	<members>
+		<member name="aim_move_speed_multiplier" type="float" setter="set_aim_move_speed_multiplier" getter="get_aim_move_speed_multiplier">
+			Fraction of normal movement speed used while aiming. One keeps full speed.
+		</member>
+		<member name="fall_animation_delay" type="float" setter="set_fall_animation_delay" getter="get_fall_animation_delay">
+			Seconds airborne before an unintended fall starts the fall animation. An intentional jump starts it immediately.
+		</member>
+		<member name="move_speed" type="float" setter="set_move_speed" getter="get_move_speed">
+			Maximum movement speed in meters per second before stance and input modifiers.
+		</member>
+	</members>
+</class>

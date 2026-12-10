@@ -1,6 +1,7 @@
 @tool
 extends Area3D
 
+## Name of the destination marker this teleporter sends bodies to.
 @export var target_name := ""
 
 func _func_godot_apply_properties(properties: Dictionary) -> void:
