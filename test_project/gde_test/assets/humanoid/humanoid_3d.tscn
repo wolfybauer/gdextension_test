@@ -8,6 +8,7 @@
 
 [node name="Humanoid3D" type="RigidCharacterBody3D" groups=["humanoid"]]
 impact_energy_threshold = 8.0
+max_step_height = 0.25
 safe_landing_speed = 8.0
 acceleration_magnitude = 28.0
 platform_move_with = false

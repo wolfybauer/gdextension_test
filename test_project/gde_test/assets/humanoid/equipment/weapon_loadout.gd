@@ -67,6 +67,7 @@ static func default_grip_profile(setup: Dictionary, positive_z: bool) -> Diction
 		"support_fixed": shotgun, "elbow_offset": Vector3.ZERO,
 	}
 
+## Tuner overrides are keyed by model path and weapon name. Missing keys use the stance defaults.
 static func read_grip_profile(model: PackedScene, setup: Dictionary, positive_z: bool) -> Dictionary:
 	var profile := default_grip_profile(setup, positive_z)
 	var file := ConfigFile.new()

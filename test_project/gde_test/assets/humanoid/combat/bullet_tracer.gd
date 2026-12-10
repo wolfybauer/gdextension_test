@@ -2,6 +2,7 @@ extends Trail3D
 
 const TRAVEL_SPEED := 95.0
 
+## Hitscan resolves damage immediately. This trail travels to the visual endpoint and then drains.
 func launch(origin: Vector3, endpoint: Vector3) -> void:
 	global_position = origin
 	reset_physics_interpolation()

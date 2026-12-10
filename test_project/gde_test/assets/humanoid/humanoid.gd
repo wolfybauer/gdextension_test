@@ -22,6 +22,8 @@ func _ready() -> void:
 	if model_scene:
 		load_model(model_scene, faces_positive_z)
 
+## Configure creates the model and sockets, then binds separate leg and torso libraries.
+## The reversed library supplies the authored poses for negative-Z models.
 func load_model(scene: PackedScene, positive_z: bool) -> bool:
 	var upper := torso_library if torso_library else (PLUS_Z_TORSO if positive_z else MINUS_Z_TORSO)
 	var lower := legs_library if legs_library else (PLUS_Z_LEGS if positive_z else MINUS_Z_LEGS)

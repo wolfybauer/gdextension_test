@@ -1,5 +1,5 @@
 shader_type spatial;
-// render_mode blend_mix, depth_draw_alpha_prepass;
+// FadeWall3D writes opacity per surface. The optional depth fade softens walls close to the camera.
 
 uniform float opacity : hint_range(0.0, 1.0) = 1.0;
 

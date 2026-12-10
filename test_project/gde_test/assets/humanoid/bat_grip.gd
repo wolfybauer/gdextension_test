@@ -77,6 +77,7 @@ func set_grip(item: Node3D, point: Vector3, axis: Vector3, wrist: Variant = null
 	for wrist_modifier in wrists:
 		wrist_modifier.active = enabled
 
+## Bone poses and IK targets below are in skeleton space. The held item is local to the lead hand.
 func _process_modification() -> void:
 	if not is_instance_valid(weapon):
 		return

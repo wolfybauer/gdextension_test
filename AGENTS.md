@@ -39,6 +39,8 @@ Use the target Godot executable to regenerate both files when changing engine bu
 
 Press F9 in the humanoid demo to cycle the courtyard, Solstice, The Wicked Night, Mechanics Workshop, Torture Pit, Ghost Quarter, and The Outlands. The editable Valve 220 maps and textures are in `test_project/trenchbroom/`. The LibreQuake notices are in the same directory. The imported arenas retain their geometry, doors, lifts, teleporters, and lights. Quake-specific item and logic entities remain placement markers.
 
+Edit the two-story Workshop directly in `test_project/trenchbroom/maps/mechanics_workshop.map` and bake `mechanics_workshop` after saving. New imported levels use `fade_surface` with per-entity `remaining_coverage`. The controller infers floors from thin slabs and groups adjacent pieces. The new-project walkthrough lives in `test_project/gde_test/README.md`.
+
 The `Humanoid Sandbox` game profile includes `fade_wall`, `fade_floor`, `func_burnable`, and `func_breakable`. Select `test_project/trenchbroom` as the TrenchBroom game path. The exported profile files are in `test_project/trenchbroom/profile` and can be copied into a `HumanoidSandbox` directory in TrenchBroom’s user games directory.
 
 After editing a map, run the headless import from the repo root so new textures are available, then regenerate the baked levels and TrenchBroom profile as needed.

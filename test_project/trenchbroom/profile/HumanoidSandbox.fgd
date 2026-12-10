@@ -31,6 +31,16 @@
 @SolidClass color(204 204 204) base(Phong, VertexMergeDistance, CullInteriorFaces) = func_detail_illusionary : "Static geometry with no collision. Builds a Node3D with a MeshInstance3D. Does not occlude other VisualInstance3D nodes." []
 
 @SolidClass color(204 204 204) base(Phong, VertexMergeDistance, CullInteriorFaces) = func_illusionary : "Static geometry with no collision. Builds a Node3D with a MeshInstance3D and an Occluder3D to aid in render culling of other VisualInstance3D nodes." []
+@SolidClass color(204 204 204) = fade_surface : "Camera cutaway brush. Thin horizontal brushes also act as overhead floors."
+[
+	remaining_coverage(float) : "Fraction still visible during cutaway, from 0 to 1." : "0.0"
+	visual_only(choices) : "Enable for decoration that should only collide with cutaway probes." : 0 =
+	[
+		0 : "No"
+		1 : "Yes"
+	]
+]
+
 @SolidClass color(204 204 204) = trigger_relay : "Imported Quake trigger marker. Behaviour is reserved for the game." []
 
 @SolidClass color(204 204 204) = trigger_push : "Imported Quake trigger marker. Behaviour is reserved for the game." []
@@ -53,9 +63,15 @@
 
 @SolidClass color(204 204 204) = func_group : "Groups brushes without creating a runtime entity." []
 
-@SolidClass color(204 204 204) = fade_wall : "Solid wall that fades when it obscures the player." []
+@SolidClass color(204 204 204) = fade_wall : "Solid wall that fades when it obscures the player."
+[
+	remaining_coverage(float) : "Fraction still visible during cutaway, from 0 to 1." : "0.0"
+]
 
-@SolidClass color(204 204 204) = fade_floor : "Solid upper floor that hides when the player is below it." []
+@SolidClass color(204 204 204) = fade_floor : "Solid upper floor that hides when the player is below it."
+[
+	remaining_coverage(float) : "Fraction still visible during cutaway, from 0 to 1." : "0.0"
+]
 
 @SolidClass color(204 204 204) = func_breakable : "A physics brush that fractures when damaged. Burnable brushes spread fire." 
 [

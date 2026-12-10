@@ -54,6 +54,8 @@ func _trace(actor: PhysicsBody3D, start: Vector3, end: Vector3) -> Dictionary:
 	return get_world_3d().direct_space_state.intersect_ray(
 		PhysicsRayQueryParameters3D.create(start, end, 3, [actor.get_rid()]))
 
+## Integrate the same launch velocity and gravity used by the released item. Test every step for cover,
+## but draw only every fifth point so the character can see the landing marker.
 func preview(actor: PhysicsBody3D, direction: Vector3) -> void:
 	var dt := 1.0 / Engine.physics_ticks_per_second
 	var gravity := actor.get_gravity()

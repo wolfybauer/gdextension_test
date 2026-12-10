@@ -7,6 +7,7 @@ uniform sampler2D shape_noise : repeat_enable, filter_linear;
 varying flat float particle_seed;
 varying float particle_opacity;
 
+// Face the camera while keeping particle-system scale and lifetime alpha.
 void vertex() {
 	particle_seed = float(INSTANCE_ID);
 	particle_opacity = COLOR.a;

@@ -17,24 +17,18 @@ const LEVEL_SCENES := [
 	"res://humanoid_demo/level_ghost_quarter.tscn",
 	"res://humanoid_demo/level_the_outlands.tscn",
 ]
-const MAP_CUTAWAY_SHADER = preload("res://trenchbroom/map_cutaway.gdshader")
 const CAMERA_ZOOM_STEP := 1.15
 const CAMERA_MIN_SIZE := 3.0
 const CAMERA_MAX_SIZE := 32.0
 const MAP_CAMERA_HEIGHT := 0.95
 const MAP_CAMERA_MIN_DISTANCE := 1.0
 const MAP_CAMERA_MAX_DISTANCE := 32.0
-const MAP_CAMERA_CLEARANCE := 0.25
 const PSX_POOL := "res://humanoid_demo/psx_characters"
 
 @export_range(1.0, 32.0, 0.1, "suffix:m") var imported_camera_distance := 7.0
 @export var level_index := 0
-@export var camera_outside_map := false
-@export var near_camera_fade_enabled := true:
-	set(value):
-		near_camera_fade_enabled = value
-		for material in camera_fade_materials:
-			material.set_shader_parameter("camera_cutaway", value)
+@export_range(0.0, 0.5, 0.01, "suffix:s") var camera_follow_time := 0.2
+@export_range(0.0, 0.5, 0.01, "suffix:s") var camera_vertical_follow_time := 0.32
 @export_range(0.0, 2.0, 0.05) var imported_ambient_energy := 0.75
 
 @export_range(0.0, 3.0, 0.05) var enemy_aim_error_scale := 1.0:
@@ -65,9 +59,8 @@ var appearance_rng := RandomNumberGenerator.new()
 var enemy_models: Array[String] = []
 var yard: Yard
 var last_damage := ""
-var map_camera_distance := 7.0
 var map_camera_side_extent := -INF
-var camera_fade_materials: Array[ShaderMaterial] = []
+var camera_focus := Vector3.ZERO
 
 func _ready() -> void:
 	player.hit_recovery = player_hit_recovery
@@ -79,8 +72,9 @@ func _ready() -> void:
 		remove_child(original)
 		original.queue_free()
 		_setup_imported_camera()
-		_measure_map_extent(imported_level)
-		_soften_map_cutaways(imported_level)
+		var cutaway := CutawayController3D.new()
+		cutaway.target = player
+		add_child(cutaway)
 		var marker := get_tree().get_first_node_in_group("map_player_start") as Node3D
 		if marker:
 			spawn_transform.origin = marker.global_position - Vector3.UP * 0.5
@@ -88,6 +82,9 @@ func _ready() -> void:
 	else:
 		yard = Yard.new()
 		add_child(yard)
+	camera.set_as_top_level(true)
+	_measure_map_extent(imported_level if imported_level else $Level)
+	_update_camera_position(0.0)
 	controller.interaction_contact.connect(_interaction_contact)
 	if yard:
 		interactions = Interactions.new()
@@ -108,7 +105,7 @@ func _ready() -> void:
 			_spawn_enemy(pos)
 
 func _update_controls() -> void:
-	$Controls.text = "%s  •  %s  |  1 Pistol  2 Revolver  3 Shotgun  4 SMG  5 Knife  6 Bat  7 Grenade%s\nWASD Move  •  Arrows Aim  •  Space Attack  •  E Reload  •  Shift Jump  •  Tab Swap model  •  R Spawn enemy  •  Hold/release G Throw  •  F Interact  •  K Grip tuner  •  F9 Change level  •  Scroll Zoom" % [MODELS[model_index].name, Loadout.WEAPONS[player.weapon_index].name if player.weapon else "Unarmed", "  •  H Hazards" if yard else "  •  F10 Fade %s  •  F11 Camera %s" % ["On" if near_camera_fade_enabled else "Off", "Outside" if camera_outside_map else "Room"]]
+	$Controls.text = "%s  •  %s  |  1 Pistol  2 Revolver  3 Shotgun  4 SMG  5 Knife  6 Bat  7 Grenade%s\nWASD Move  •  Arrows Aim  •  Space Attack  •  E Reload  •  Shift Jump  •  Tab Swap model  •  R Spawn enemy  •  Hold/release G Throw  •  F Interact  •  K Grip tuner  •  F9 Change level  •  Scroll Zoom" % [MODELS[model_index].name, Loadout.WEAPONS[player.weapon_index].name if player.weapon else "Unarmed", "  •  H Hazards" if yard else ""]
 
 func _update_health() -> void:
 	$Health.text = "Health %d / %d%s" % [player.health, player.max_health, last_damage]
@@ -157,6 +154,7 @@ func _place_player_at_spawn() -> void:
 	PhysicsServer3D.body_set_state(player.get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, spawn_transform)
 	player.global_transform = spawn_transform
 	player.linear_velocity = Vector3.ZERO
+	_update_camera_position(0.0)
 
 func _respawn() -> void:
 	_place_player_at_spawn()
@@ -183,70 +181,45 @@ func _setup_imported_camera() -> void:
 	atmosphere.ambient_light_color = Color(0.92, 0.95, 1.0)
 	atmosphere.ambient_light_energy = imported_ambient_energy
 	camera.environment = atmosphere
-	map_camera_distance = imported_camera_distance
-	camera.position = Vector3.UP * MAP_CAMERA_HEIGHT + camera.basis.z * map_camera_distance
-
-func _soften_map_cutaways(map: Node) -> void:
-	var copies: Dictionary[Material, ShaderMaterial] = {}
-	for child in map.find_children("*", "MeshInstance3D", true, false):
-		var mesh := child as MeshInstance3D
-		if mesh.mesh == null:
-			continue
-		for surface in mesh.mesh.get_surface_count():
-			var material := mesh.get_active_material(surface)
-			if material is ShaderMaterial and mesh.get_parent() is FadeWall3D:
-				camera_fade_materials.append(material)
-			elif material is BaseMaterial3D:
-				if not copies.has(material):
-					var copy := ShaderMaterial.new()
-					copy.shader = MAP_CUTAWAY_SHADER
-					copy.set_shader_parameter("albedo_color", material.albedo_color)
-					copy.set_shader_parameter("roughness", material.roughness)
-					copy.set_shader_parameter("use_texture", material.albedo_texture != null)
-					if material.albedo_texture:
-						copy.set_shader_parameter("albedo_texture", material.albedo_texture)
-					copies[material] = copy
-					camera_fade_materials.append(copy)
-				mesh.set_surface_override_material(surface, copies[material])
-	near_camera_fade_enabled = near_camera_fade_enabled
 
 func _measure_map_extent(map: Node) -> void:
 	var axis := camera.global_basis.z.normalized()
 	for child in map.find_children("*", "MeshInstance3D", true, false):
 		var instance := child as MeshInstance3D
-		if instance.mesh == null:
+		if not instance.is_inside_tree() or instance.mesh == null:
 			continue
 		var bounds := instance.get_aabb()
 		for corner in 8:
 			var point := instance.to_global(bounds.get_endpoint(corner))
 			map_camera_side_extent = maxf(map_camera_side_extent, point.dot(axis))
 
-func _update_imported_camera(delta: float) -> void:
+func _update_camera_position(delta: float) -> void:
 	var focus := player.to_global(Vector3.UP * MAP_CAMERA_HEIGHT)
+	# Give stair rises extra damping while keeping lateral movement responsive.
+	if delta > 0.0:
+		var height := camera_focus.y
+		camera_focus = camera_focus.lerp(focus, _follow_weight(delta, camera_follow_time))
+		camera_focus.y = lerpf(height, focus.y, _follow_weight(delta, camera_vertical_follow_time))
+	else:
+		camera_focus = focus
 	var axis := camera.global_basis.z.normalized()
-	if camera_outside_map:
-		# The near plane needs to clear the whole map, including the edges of the view.
-		var clear_distance := map_camera_side_extent - focus.dot(axis) + camera.near + 2.0
-		map_camera_distance = maxf(imported_camera_distance, clear_distance)
-		camera.position = Vector3.UP * MAP_CAMERA_HEIGHT + camera.basis.z * map_camera_distance
-		return
-	var query := PhysicsRayQueryParameters3D.create(
-		focus, focus + axis * imported_camera_distance, 1, [player.get_rid()])
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	var available := imported_camera_distance
-	if not hit.is_empty():
-		available = maxf(camera.near + 0.02, focus.distance_to(hit.position) - MAP_CAMERA_CLEARANCE)
-	# Moving along the viewing axis preserves the orthographic framing and input directions.
-	map_camera_distance = minf(available, move_toward(map_camera_distance, available, 10.0 * delta))
-	camera.position = Vector3.UP * MAP_CAMERA_HEIGHT + camera.basis.z * map_camera_distance
+	# Put the entire near plane outside the map while preserving orthographic framing.
+	var clear_distance := map_camera_side_extent - camera_focus.dot(axis) + camera.near + 2.0
+	var distance := maxf(imported_camera_distance, clear_distance)
+	camera.global_position = camera_focus + axis * distance
+
+func _follow_weight(delta: float, follow_time: float) -> float:
+	return 1.0 - exp(-delta / follow_time) if follow_time > 0.0 else 1.0
+
+func _process(delta: float) -> void:
+	_update_camera_position(delta)
 
 func _physics_process(delta: float) -> void:
-	if imported_level:
-		_update_imported_camera(delta)
-	var tree := get_tree()
-	FadeWall3D.check_fade_walls(tree, fade_target, camera, 5.0, 5.0, 0.25)
-	FadeFloor3D.check_fade_floors(tree, player, 2.0)
-	FadeFloor3D.check_fade_objects(tree, player, 2.0)
+	if not imported_level:
+		var tree := get_tree()
+		FadeWall3D.check_fade_walls(tree, fade_target, camera, 5.0, 5.0, 0.25)
+		FadeFloor3D.check_fade_floors(tree, player, 2.0)
+		FadeFloor3D.check_fade_objects(tree, player, 2.0)
 	if player.health > 0 and player.global_position.y < -12.0:
 		_respawn()
 	if player.health > 0:
@@ -273,14 +246,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or event.echo:
-		return
-	if event.pressed and event.physical_keycode == KEY_F11 and imported_level:
-		camera_outside_map = not camera_outside_map
-		_update_controls()
-		return
-	if event.pressed and event.physical_keycode == KEY_F10 and imported_level:
-		near_camera_fade_enabled = not near_camera_fade_enabled
-		_update_controls()
 		return
 	if event.pressed and event.physical_keycode == KEY_F9:
 		get_tree().change_scene_to_file(LEVEL_SCENES[(level_index + 1) % LEVEL_SCENES.size()])

@@ -5,10 +5,9 @@
 [ext_resource type="PackedScene" uid="uid://cymglhtsfnbjo" path="res://humanoid_demo/psx_characters/extras/male/Character_Sheriff_N.fbx" id="3"]
 [ext_resource type="PackedScene" path="res://humanoid_demo/meleeguy_level/level.tscn" id="5"]
 
-
 [node name="HumanoidDemo" type="Node3D" unique_id=1832707396]
 script = ExtResource("1")
-near_camera_fade_enabled = false
+camera_vertical_follow_time = 0.3
 imported_ambient_energy = 0.1
 
 [node name="Level" parent="." unique_id=333396789 instance=ExtResource("5")]
@@ -17,6 +16,7 @@ imported_ambient_energy = 0.1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.717083, 0, -26.858706)
 
 [node name="Player" parent="." unique_id=1199416492 groups=["map_player"] instance=ExtResource("2")]
+max_step_height = 0.5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.06, 0)
 model_scene = ExtResource("3")
 automatic_step = false

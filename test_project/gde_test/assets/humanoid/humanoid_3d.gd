@@ -141,6 +141,7 @@ func _pickup_contact(clip: StringName) -> void:
 	pickup_target = null
 	_equip(item, slot)
 
+## The native controller emits this at the release frame. Transfer the actual held mesh to the projectile.
 func _release_item(item: Node3D, direction: Vector3) -> void:
 	var slot := weapon_index
 	weapon = null
@@ -167,6 +168,7 @@ func _fire(direction: Vector3) -> void:
 	for target in damage:
 		_damage_target(target, direction, damage[target], 12)
 
+## Project hit distance onto the muzzle line so nearby hits do not tilt the tracer toward the lower damage ray.
 func spawn_tracer(muzzle: Vector3, direction: Vector3, hit_point: Vector3) -> void:
 	var distance := maxf((hit_point - muzzle).dot(direction), 0.0)
 	var tracer := Tracer.instantiate()

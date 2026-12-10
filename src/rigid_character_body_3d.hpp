@@ -30,6 +30,9 @@ public:
     void set_safe_landing_speed(float value) { safe_landing_speed = MAX(value, 0.0f); }
     float get_safe_landing_speed() const { return safe_landing_speed; }
 
+    void set_max_step_height(float height) { max_step_height = MAX(height, 0.0f); }
+    float get_max_step_height() const { return max_step_height; }
+
     void move_and_slide();
     virtual Vector3 modify_move_force(Vector3 force);
 
@@ -88,6 +91,7 @@ private:
     Vector3 target_velocity = Vector3(0,0,0);
     float acceleration_magnitude = 15.0f;
 
+    float max_step_height = 0.0f;
     float impact_energy_threshold = 0.0f;
     float safe_landing_speed = 0.0f;
     float previous_fall_speed = 0.0f;
@@ -102,8 +106,10 @@ private:
     bool _is_on_ceiling = false;
     bool _is_on_floor = false;
     bool _is_on_wall = false;
+    float step_support_left = 0.0f;
 
     // funcs
+    void _try_step_up(PhysicsDirectBodyState3D *state);
     void _on_ready();
     void _detect_ceiling_floor_wall();
 };

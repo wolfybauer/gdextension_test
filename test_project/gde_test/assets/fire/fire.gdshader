@@ -19,6 +19,7 @@ group_uniforms;
 
 varying float cylinderheight;
 
+// Reshape the source cylinder into the flame envelope. The fragment stage cuts its moving silhouette.
 void vertex() {
 	float topradius = top_radius;
 	float bottomradius =  bottom_radius;

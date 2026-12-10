@@ -24,6 +24,7 @@ static func melee_damage(style: int) -> int:
 		_:
 			return 2
 
+## Broad-phase sphere finds candidates. The facing cone and cover ray decide which ones the swing reaches.
 static func melee_targets(attacker: PhysicsBody3D, direction: Vector3, style: int,
 		target_mask: int) -> Dictionary[PhysicsBody3D, Vector3]:
 	var reach := melee_reach(style)

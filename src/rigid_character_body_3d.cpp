@@ -1,6 +1,9 @@
 #include "rigid_character_body_3d.hpp"
 #include "godot_cpp/classes/animatable_body3d.hpp"
 #include "godot_cpp/classes/object.hpp"
+#include "godot_cpp/classes/static_body3d.hpp"
+#include "godot_cpp/classes/physics_test_motion_parameters3d.hpp"
+#include "godot_cpp/classes/physics_test_motion_result3d.hpp"
 #include "godot_cpp/core/class_db.hpp"
 #include "godot_cpp/core/math.hpp"
 #include "godot_cpp/variant/vector3.hpp"
@@ -12,7 +15,86 @@ using namespace godot;
 VARIANT_ENUM_CAST(RigidCharacterBody3D::PlatformOnExit);
 
 
+void RigidCharacterBody3D::_try_step_up(PhysicsDirectBodyState3D *state) {
+    const Vector3 up = up_direction.normalized();
+    const Vector3 motion = target_velocity.slide(up);
+    const Vector3 velocity = state->get_linear_velocity();
+    if (up.is_zero_approx() || motion.is_zero_approx() || velocity.dot(up) > 0.05f) {
+        return;
+    }
+
+    const Transform3D start = state->get_transform();
+    const float floor_dot = Math::cos(floor_max_angle_rad);
+    bool grounded = false;
+    for (int i = 0; i < state->get_contact_count(); ++i) {
+        if (start.basis.xform(state->get_contact_local_normal(i)).normalized().dot(up) >= floor_dot) {
+            grounded = true;
+            break;
+        }
+    }
+    if (!grounded) {
+        return;
+    }
+
+    Ref<PhysicsTestMotionParameters3D> parameters;
+    parameters.instantiate();
+    Ref<PhysicsTestMotionResult3D> result;
+    result.instantiate();
+    PhysicsServer3D *server = PhysicsServer3D::get_singleton();
+    const auto sweep = [&](const Transform3D &from, const Vector3 &displacement) {
+        parameters->set_from(from);
+        parameters->set_motion(displacement);
+        return server->body_test_motion(get_rid(), parameters, result);
+    };
+
+    const Vector3 forward = motion.normalized();
+    const float tick_travel = Math::clamp(float(motion.length() * state->get_step()), 0.025f, 0.12f);
+    if (!sweep(start, forward * tick_travel) || result->get_collision_normal().dot(up) >= floor_dot ||
+            !Object::cast_to<StaticBody3D>(result->get_collider()) ||
+            Object::cast_to<AnimatableBody3D>(result->get_collider())) {
+        return;
+    }
+    const RID obstacle = result->get_collider_rid();
+    constexpr float CLEARANCE = 0.005f;
+    const Vector3 lift = up * (max_step_height + CLEARANCE);
+    if (sweep(start, lift)) {
+        return;
+    }
+
+    Transform3D raised = start;
+    raised.origin += lift;
+    // The rounded foot needs to clear the lip before the down sweep can find a walkable normal.
+    for (float distance = tick_travel; distance <= tick_travel + 0.30f; distance += 0.05f) {
+        if (sweep(raised, forward * distance)) {
+            break;
+        }
+        Transform3D above_step = raised;
+        above_step.origin += forward * distance;
+        if (!sweep(above_step, -lift) || result->get_collider_rid() != obstacle ||
+                result->get_collision_normal().dot(up) < floor_dot) {
+            continue;
+        }
+        Transform3D landing = above_step;
+        landing.origin += result->get_travel();
+        const float rise = (landing.origin - start.origin).dot(up);
+        if (rise > CLEARANCE && rise <= max_step_height + CLEARANCE) {
+            // Contact reporting can lag the swept landing. Preserve floor support briefly.
+            step_support_left = 0.15f;
+            state->set_transform(landing);
+            state->set_linear_velocity(velocity.slide(up));
+            return;
+        }
+    }
+}
+
 void RigidCharacterBody3D::_integrate_forces(PhysicsDirectBodyState3D *state) {
+    step_support_left = MAX(0.0f, step_support_left - float(state->get_step()));
+    if (state->get_linear_velocity().dot(up_direction.normalized()) > 0.1f) {
+        step_support_left = 0.0f;
+    }
+    if (max_step_height > 0.0f) {
+        _try_step_up(state);
+    }
     if (impact_energy_threshold <= 0.0f && safe_landing_speed <= 0.0f) {
         return;
     }
@@ -150,6 +232,10 @@ void RigidCharacterBody3D::_detect_ceiling_floor_wall() {
         }
     }
 
+    if (!_is_on_floor && step_support_left > 0.0f) {
+        _is_on_floor = true;
+    }
+
     if(!platform_move_with) {
         return;
     }
@@ -223,6 +309,11 @@ Vector3 RigidCharacterBody3D::modify_move_force(Vector3 force) {
 
 
 void RigidCharacterBody3D::_bind_methods() {
+    ClassDB::bind_method(D_METHOD("set_max_step_height", "height"), &RigidCharacterBody3D::set_max_step_height);
+    ClassDB::bind_method(D_METHOD("get_max_step_height"), &RigidCharacterBody3D::get_max_step_height);
+    ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "max_step_height", PROPERTY_HINT_RANGE, "0,1,0.01,or_greater,suffix:m"),
+            "set_max_step_height", "get_max_step_height");
+
     ClassDB::bind_method(D_METHOD("set_impact_energy_threshold", "joules"), &RigidCharacterBody3D::set_impact_energy_threshold);
     ClassDB::bind_method(D_METHOD("get_impact_energy_threshold"), &RigidCharacterBody3D::get_impact_energy_threshold);
     ClassDB::bind_method(D_METHOD("set_safe_landing_speed", "speed"), &RigidCharacterBody3D::set_safe_landing_speed);
