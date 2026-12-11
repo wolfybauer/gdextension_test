@@ -24,7 +24,7 @@ Start with a skinned FBX or glTF model with one humanoid skeleton. If you have a
 From a player input script or NPC brain, send movement and aim as world X/Z vectors. Use zero aim to follow movement and stow the weapon. The humanoid runs a physics step automatically. Set **Automatic Step** off and call `step(delta)` after `set_input` if your game owns the tick order.
 
 
-Pass analog movement vectors with lengths from zero to one. Movement magnitude controls speed and the rig crossfades between idle, walk, and run. When aiming, partial movement uses directional walk clips while the upper body stays on the aim pose. In the demo, the left stick moves, the right stick aims, and the right trigger attacks. The south face button jumps, west reloads, north interacts, and the shoulder buttons cycle weapons. Tune **Gamepad Deadzone** on the demo scene root to compensate for stick drift. Disable **Gamepad Auto Aim** on that same node to require the left trigger for firearm aim. Without it, the right stick turns the character and uses the unarmed aim stance during movement while the gun stays stowed. Unarmed and melee aiming follow the right stick in either setting.
+Pass analog movement vectors with lengths from zero to one. Movement magnitude controls speed and the rig crossfades between idle, walk, and run. When aiming, partial movement uses directional walk clips while the upper body stays on the aim pose. In the demo, the left stick moves, the right stick aims, and the right trigger attacks. The south face button jumps, west reloads, north interacts, and hold LB and tap West or East to cycle primary weapons. Tune **Gamepad Deadzone** on the demo scene root to compensate for stick drift. Disable **Gamepad Auto Aim** on that same node to require the left trigger for firearm aim. Without it, the right stick turns the character and uses the unarmed aim stance during movement while the gun stays stowed. Unarmed and melee aiming follow the right stick in either setting.
 
 ```gdscript
 @onready var actor: Humanoid3D = $Humanoid3D
@@ -39,7 +39,9 @@ func attack() -> void:
 	actor.controller.attack()
 ```
 
-Use `controller.reload()` to reload, `equip_weapon(index)` to switch items, and `preview_throw(true)` / `throw_held_item()` for throws. Call `preview_throw(false)` to dismiss the preview. Weapon slots 0–6 are pistol, revolver, shotgun, SMG, knife, bat, and grenade. Slot −1 is unarmed.
+Use `controller.reload()` to reload, `equip_weapon(index)` to switch items, and `preview_throw(true)` / `throw_held_item()` for throws. Call `preview_throw(false)` to dismiss the preview. Primary slots 0–5 are pistol, revolver, shotgun, SMG, knife, and bat. Slot −1 is unarmed. Grenades are secondary inventory in slot 6, with three at spawn by default. To grant secondary items, call `add_throwable(slot, count)`. Use `available_throwables()` and `throw_from_slot(slot)` to drive a throwable selector. The currently equipped primary can also be selected and thrown.
+
+In the demo, hold **RB** to preview, tap **West/East** to select a throwable, then release **RB** to throw it. **South** cancels without spending an item. Throw mode takes priority over firearm aim. Keyboard uses **G** to preview and throw, **Q/E** to select during preview, and **Shift** or **Escape** to cancel.
 
 Humanoids are in the `humanoid` group by default. Set **Attack Target Group** to control which group an actor can damage. Targets receive `take_hit(direction, amount)`. Props can join `destructible` and implement `apply_damage(amount, direction)` and optionally `ignite()`. Connect `damaged` for HUD updates and `defeated` for game-specific cleanup or respawning. The extension handles animation, aim and equipment, attacks, hits, falls and impacts, and effects. The host project supplies input bindings, NPC decisions, cameras, and levels.
 

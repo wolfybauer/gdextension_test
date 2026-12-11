@@ -15,8 +15,10 @@ const Tracer = preload("combat/bullet_tracer.tscn")
 @export var model_scene: PackedScene = preload("models/generic_guy.glb")
 ## Enable for models whose forward axis is positive Z. Selects the matching animation libraries.
 @export var faces_positive_z := true
-## Weapon slot equipped at startup. Use -1 for unarmed, then 0–6 for pistol, revolver, shotgun, SMG, knife, bat, and grenade.
-@export_range(-1, 6) var starting_weapon := 0
+## Weapon slot equipped at startup. Use -1 for unarmed, then 0–5 for pistol, revolver, shotgun, SMG, knife, and bat.
+@export_range(-1, 5) var starting_weapon := 0
+## Secondary throwable counts by loadout slot. Slot 6 is the grenade.
+@export var starting_throwables: Dictionary[int, int] = {6: 3}
 ## Runs the humanoid controller every physics tick. Disable when your game calls step(delta) itself.
 @export var automatic_step := true
 ## Fraction of regular movement speed while aiming. One keeps full speed.
@@ -48,6 +50,10 @@ var weapon: Node3D
 var grip_profile: Dictionary
 var throws: Throwing
 var pickup_target: RigidBody3D
+var throw_inventory: Dictionary[int, int] = {}
+var dropped_primaries: Dictionary[int, bool] = {}
+var pending_secondary: Node3D
+var pending_secondary_slot := -1
 
 func _ready() -> void:
 	health = max_health
@@ -66,6 +72,8 @@ func _ready() -> void:
 	add_child(throws)
 	throws.global_transform = Transform3D.IDENTITY
 	throws.exploded.connect(_blast)
+	for slot in starting_throwables:
+		add_throwable(slot, starting_throwables[slot])
 	equip_weapon(starting_weapon)
 
 func set_model(scene: PackedScene, positive_z: bool) -> bool:
@@ -85,11 +93,16 @@ func _physics_process(delta: float) -> void:
 
 func step(delta: float) -> void:
 	controller.step(delta, health > 0)
+	# An interrupted throw that never reached its release frame keeps its inventory count.
+	if is_instance_valid(pending_secondary) and not controller.is_throwing():
+		pending_secondary.queue_free()
+		pending_secondary = null
+		pending_secondary_slot = -1
 	if health > 0:
 		_update_grip(controller.is_weapon_equipped())
 
 func equip_weapon(index: int) -> void:
-	if controller.is_throwing() or index < -1 or index >= Loadout.WEAPONS.size() or (weapon and index == weapon_index):
+	if controller.is_throwing() or index < -1 or (index >= 0 and not available_primaries().has(index)) or (weapon and index == weapon_index):
 		return
 	var item := (Loadout.WEAPONS[index].scene as PackedScene).instantiate() as Node3D if index >= 0 else null
 	_equip(item, index)
@@ -122,8 +135,29 @@ func _update_grip(equipped: bool) -> void:
 			return
 	rig.set_bat_grip(null)
 
+func available_primaries() -> Array[int]:
+	var slots: Array[int] = []
+	for slot in Loadout.WEAPONS.size():
+		if not Loadout.WEAPONS[slot].get("secondary", false) and not dropped_primaries.has(slot):
+			slots.append(slot)
+	return slots
+
+func add_throwable(slot: int, count: int = 1) -> void:
+	if slot < 0 or slot >= Loadout.WEAPONS.size() or not Loadout.WEAPONS[slot].get("secondary", false) or count <= 0:
+		return
+	throw_inventory[slot] = throw_inventory.get(slot, 0) + count
+	loadout_changed.emit()
+
+func available_throwables() -> Array[int]:
+	var slots: Array[int] = []
+	slots.assign(throw_inventory.keys())
+	slots.sort()
+	if weapon:
+		slots.append(weapon_index)
+	return slots
+
 func preview_throw(enabled: bool) -> void:
-	if enabled and weapon and health > 0:
+	if enabled and health > 0 and not controller.is_throwing() and not available_throwables().is_empty():
 		throws.preview(self, controller.get_attack_direction())
 	else:
 		throws.clear_preview()
@@ -131,6 +165,26 @@ func preview_throw(enabled: bool) -> void:
 func throw_held_item() -> bool:
 	if health <= 0 or not weapon or not controller.throw_item(weapon):
 		return false
+	rig.set_bat_grip(null)
+	return true
+
+func throw_from_slot(slot: int) -> bool:
+	if health <= 0 or controller.is_throwing():
+		return false
+	if weapon and slot == weapon_index:
+		return throw_held_item()
+	if throw_inventory.get(slot, 0) <= 0:
+		return false
+
+	var setup: Dictionary = Loadout.WEAPONS[slot]
+	var item := (setup.scene as PackedScene).instantiate() as Node3D
+	if not rig.mount_weapon(item, true) or not controller.throw_item(item):
+		item.queue_free()
+		return false
+	var grip := Loadout.read_grip_profile(model_scene, setup, faces_positive_z)
+	item.transform = Transform3D(Basis.from_euler(grip.hand_rotation * PI / 180.0), grip.hand_position)
+	pending_secondary = item
+	pending_secondary_slot = slot
 	rig.set_bat_grip(null)
 	return true
 
@@ -148,13 +202,30 @@ func _pickup_contact(clip: StringName) -> void:
 	var slot: int = pickup_target.get_meta(&"slot")
 	pickup_target.queue_free()
 	pickup_target = null
-	_equip(item, slot)
+	if Loadout.WEAPONS[slot].get("secondary", false):
+		add_throwable(slot)
+	else:
+		dropped_primaries.erase(slot)
+		_equip(item, slot)
 
 ## The native controller emits this at the release frame. Transfer the actual held mesh to the projectile.
 func _release_item(item: Node3D, direction: Vector3) -> void:
-	var slot := weapon_index
-	weapon = null
-	throws.launch(self, item, direction, slot, Loadout.WEAPONS[slot].stance == &"carry")
+	var slot: int
+	if item == pending_secondary:
+		slot = pending_secondary_slot
+		pending_secondary = null
+		pending_secondary_slot = -1
+		throw_inventory[slot] -= 1
+		if throw_inventory[slot] <= 0:
+			throw_inventory.erase(slot)
+	elif item == weapon:
+		slot = weapon_index
+		dropped_primaries[slot] = true
+		weapon = null
+		weapon_index = -1
+	else:
+		return
+	throws.launch(self, item, direction, slot, Loadout.WEAPONS[slot].get("explosive", false))
 	loadout_changed.emit()
 
 func _fire(direction: Vector3) -> void:

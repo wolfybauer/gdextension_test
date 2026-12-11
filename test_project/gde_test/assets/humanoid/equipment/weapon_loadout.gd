@@ -10,7 +10,7 @@ const WEAPONS := [
 	{"scene": preload("res://gde_test/assets/humanoid/equipment/smg.glb"), "muzzle": Vector3(0, 0.087, -0.371), "name": "SMG", "stance": &"pistol", "cooldown": 0.1, "automatic": true, "recoil": 0.24, "spread": 2.5},
 	{"scene": preload("res://gde_test/assets/humanoid/equipment/knife.glb"), "name": "Knife", "stance": &"melee", "cooldown": 0.2, "automatic": false, "recoil": 0.0},
 	{"scene": preload("res://gde_test/assets/humanoid/equipment/bat/wooden_bat.tscn"), "name": "Wooden Bat", "stance": &"bat", "cooldown": 0.0, "automatic": false, "recoil": 0.0},
-	{"scene": preload("res://gde_test/assets/humanoid/equipment/grenade.tscn"), "name": "Grenade", "stance": &"carry", "cooldown": 0.0, "automatic": false, "recoil": 0.0},
+	{"scene": preload("res://gde_test/assets/humanoid/equipment/grenade.tscn"), "name": "Grenade", "stance": &"carry", "secondary": true, "explosive": true, "cooldown": 0.0, "automatic": false, "recoil": 0.0},
 ]
 # Mounts are Skullguy grip/stow, then generic grip/stow.
 const WEAPON_MOUNTS := {

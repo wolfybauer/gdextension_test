@@ -66,6 +66,8 @@ const PSX_POOL := "res://humanoid_demo/psx_characters"
 @onready var controller: HumanoidController3D = player.controller
 var model_index := 0
 var throw_preview := false
+var throw_slot := -1
+var throw_gamepad := -1
 var gamepad_attack_held := false
 var interactions: Interactions
 var appearance_rng := RandomNumberGenerator.new()
@@ -103,7 +105,7 @@ func _ready() -> void:
 		interactions = Interactions.new()
 		add_child(interactions)
 		interactions.ignition_requested.connect(yard.ignite_crates)
-	Input.joy_connection_changed.connect(func(_device: int, _connected: bool) -> void: _update_controls())
+	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	_update_controls()
 	_update_health()
 	appearance_rng.randomize()
@@ -119,10 +121,62 @@ func _ready() -> void:
 			_spawn_enemy(pos)
 
 func _update_controls() -> void:
-	$Controls.text = "%s  •  %s  |  1 Pistol  2 Revolver  3 Shotgun  4 SMG  5 Knife  6 Bat  7 Grenade%s\nWASD Move  •  Arrows Aim  •  Space Attack  •  E Reload  •  Shift Jump  •  Tab Swap model  •  R Spawn enemy  •  Hold/release G Throw  •  F Interact  •  K Grip tuner  •  F9 Change level  •  Scroll Zoom" % [MODELS[model_index].name, Loadout.WEAPONS[player.weapon_index].name if player.weapon else "Unarmed", "  •  H Hazards" if yard else ""]
+	var primary: String = Loadout.WEAPONS[player.weapon_index].name if player.weapon else "Unarmed"
+	var throwable := "Empty"
+	var slots := player.available_throwables()
+	if throw_slot not in slots:
+		throw_slot = slots.front() if not slots.is_empty() else -1
+	if throw_slot >= 0:
+		throwable = Loadout.WEAPONS[throw_slot].name
+		if player.throw_inventory.has(throw_slot):
+			throwable += " ×%d" % player.throw_inventory[throw_slot]
+	var throw_label := "Throwing" if throw_preview else "Throwable"
+	$Controls.text = "%s  •  %s  •  %s %s  |  1–6 Primary weapons%s\nWASD Move  •  Arrows Aim  •  Space Attack  •  E Reload  •  Shift Jump  •  Tab Swap model  •  R Spawn enemy  •  Hold/release G Throw (Q/E Select)  •  F Interact  •  K Grip tuner  •  F9 Change level  •  Scroll Zoom" % [MODELS[model_index].name, primary, throw_label, throwable, "  •  H Hazards" if yard else ""]
 	if not Input.get_connected_joypads().is_empty():
 		var aim_control := "Right stick Aim" if gamepad_auto_aim else "LT Aim gun  •  Right stick Face"
-		$Controls.text += "\nLeft stick Move  •  %s  •  RT Attack  •  South Jump  •  West Reload  •  North Interact  •  LB/RB Cycle weapon" % aim_control
+		$Controls.text += "\nLeft stick Move  •  %s  •  RT Attack  •  South Jump  •  West Reload  •  North Interact" % aim_control
+		$Controls.text += "\nHold RB Preview  •  Release RB Throw  •  RB + South Cancel  •  RB + West/East Select throwable  •  LB + West/East Select primary"
+
+func _on_joy_connection_changed(device: int, connected: bool) -> void:
+	if not connected and throw_preview and throw_gamepad == device:
+		_finish_throw_preview(false)
+	_update_controls()
+
+func _begin_throw_preview(gamepad: int) -> void:
+	if throw_preview or controller.is_throwing() or player.available_throwables().is_empty():
+		return
+	throw_gamepad = gamepad
+	throw_preview = true
+	_read_input()
+	_update_controls()
+
+func _finish_throw_preview(should_throw: bool) -> void:
+	if not throw_preview:
+		return
+	if should_throw:
+		_read_input()
+		player.throw_from_slot(throw_slot)
+	throw_preview = false
+	throw_gamepad = -1
+	player.preview_throw(false)
+	_update_controls()
+
+func _cycle_slot(slots: Array[int], current: int, direction: int) -> int:
+	var index := slots.find(current)
+	if index < 0:
+		return slots.front() if direction > 0 else slots.back()
+	return slots[posmod(index + direction, slots.size())]
+
+func _cycle_throwable(direction: int) -> void:
+	var slots := player.available_throwables()
+	if not slots.is_empty():
+		throw_slot = _cycle_slot(slots, throw_slot, direction)
+		_update_controls()
+
+func _cycle_primary(direction: int) -> void:
+	var slots := player.available_primaries()
+	if not slots.is_empty():
+		player.equip_weapon(_cycle_slot(slots, player.weapon_index, direction))
 
 func _update_health() -> void:
 	$Health.text = "Health %d / %d%s" % [player.health, player.max_health, last_damage]
@@ -164,7 +218,7 @@ func _on_player_damaged(_remaining: int, amount: int, cause: String) -> void:
 	_update_health()
 
 func _on_player_defeated(duration: float) -> void:
-	throw_preview = false
+	_finish_throw_preview(false)
 	get_tree().create_timer(maxf(duration, 1.0), false).timeout.connect(_respawn)
 
 func _place_player_at_spawn() -> void:
@@ -217,11 +271,14 @@ func _read_input() -> void:
 			if world_aim.is_zero_approx():
 				var facing := controller.get_attack_direction()
 				world_aim = Vector2(facing.x, facing.z)
-	controller.set_input(
-		ground_right * move.x + ground_down * move.y,
-		world_aim,
-		(Input.is_physical_key_pressed(KEY_SPACE) or _gamepad_trigger_pressed(JOY_AXIS_TRIGGER_RIGHT)) and not throw_preview,
-		look)
+	var throwing := throw_preview or controller.is_throwing()
+	if throwing:
+		if look.is_zero_approx():
+			look = ground_right * aim.x + ground_down * aim.y
+		world_aim = Vector2.ZERO
+	var attack_held := Input.is_physical_key_pressed(KEY_SPACE) or _gamepad_trigger_pressed(JOY_AXIS_TRIGGER_RIGHT)
+	controller.set_input(ground_right * move.x + ground_down * move.y,
+		world_aim, attack_held and not throwing, look)
 
 func _setup_imported_camera() -> void:
 	var atmosphere := Environment.new()
@@ -281,19 +338,38 @@ func _physics_process(delta: float) -> void:
 	player.step(delta)
 	player.preview_throw(throw_preview)
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventJoypadButton and event.pressed and player.health > 0:
+func _handle_gamepad_button(event: InputEventJoypadButton) -> void:
+	if player.health <= 0:
+		return
+	if event.button_index == JOY_BUTTON_RIGHT_SHOULDER:
+		if event.pressed:
+			_begin_throw_preview(event.device)
+		elif throw_gamepad == event.device:
+			_finish_throw_preview(true)
+		return
+	if not event.pressed:
+		return
+	if throw_preview:
 		match event.button_index:
-			JOY_BUTTON_A:
-				controller.jump()
-			JOY_BUTTON_X:
-				_read_input()
-				controller.reload()
-			JOY_BUTTON_Y:
-				_interact()
-			JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER:
-				var direction := 1 if event.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1
-				player.equip_weapon(posmod(player.weapon_index + direction, Loadout.WEAPONS.size()))
+			JOY_BUTTON_A: _finish_throw_preview(false)
+			JOY_BUTTON_X: _cycle_throwable(-1)
+			JOY_BUTTON_B: _cycle_throwable(1)
+		return
+	if event.button_index in [JOY_BUTTON_X, JOY_BUTTON_B] and Input.is_joy_button_pressed(event.device, JOY_BUTTON_LEFT_SHOULDER):
+		_cycle_primary(-1 if event.button_index == JOY_BUTTON_X else 1)
+		return
+	match event.button_index:
+		JOY_BUTTON_A:
+			controller.jump()
+		JOY_BUTTON_X:
+			_read_input()
+			controller.reload()
+		JOY_BUTTON_Y:
+			_interact()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton:
+		_handle_gamepad_button(event)
 		return
 	if not event is InputEventMouseButton or not event.pressed or camera.projection != Camera3D.PROJECTION_ORTHOGONAL:
 		return
@@ -326,14 +402,20 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if player.health <= 0:
 		return
 	if event.physical_keycode == KEY_G:
-		if not event.pressed and throw_preview and player.weapon:
-			_read_input()
-			player.throw_held_item()
-		throw_preview = event.pressed and player.weapon != null and not controller.is_throwing()
+		if event.pressed:
+			_begin_throw_preview(-1)
+		elif throw_gamepad == -1:
+			_finish_throw_preview(true)
 		return
 	if not event.pressed:
 		return
-	if event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_7:
+	if throw_preview:
+		match event.physical_keycode:
+			KEY_ESCAPE, KEY_SHIFT: _finish_throw_preview(false)
+			KEY_Q: _cycle_throwable(-1)
+			KEY_E: _cycle_throwable(1)
+		return
+	if event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_6:
 		player.equip_weapon(event.physical_keycode - KEY_1)
 		return
 	match event.physical_keycode:

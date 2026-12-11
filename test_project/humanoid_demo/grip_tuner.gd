@@ -121,7 +121,7 @@ func _load_selection() -> void:
 	pose_picker.clear()
 	clips.clear()
 	_add_pose("Stowed", &"idle_unarmed")
-	var aim := &"carry" if setup.stance == &"carry" else StringName("aim_" + String(setup.stance))
+	var aim := &"aim_unarmed" if setup.stance == &"carry" else StringName("aim_" + String(setup.stance))
 	_add_pose("In hand", aim)
 	match setup.stance:
 		&"twohand":

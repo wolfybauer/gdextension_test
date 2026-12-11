@@ -345,8 +345,9 @@ bool HumanoidController3D::interact(const StringName &clip, const Vector3 &direc
 }
 
 void HumanoidController3D::update_weapon_mount() {
-    const bool equipped = get_weapon() && (aiming || action == Action::THROW ||
-            action == Action::BAT_SWING || action == Action::MELEE || style == UNARMED);
+    // A secondary throw uses the hand socket while the configured primary stays holstered.
+    const bool equipped = get_weapon() && (action == Action::THROW ? thrown_item_id == weapon_id :
+            (aiming || action == Action::BAT_SWING || action == Action::MELEE || style == UNARMED));
     if (rig) {
         rig->set_weapon_aiming(equipped);
     }
@@ -531,9 +532,6 @@ void HumanoidController3D::update_animation() {
     if (action == Action::LOCOMOTION) {
         if (aiming || has_look_stance() || recoil_left > 0.0f) {
             torso_clip = String("aim_") + profile.stance;
-        }
-        if (style == UNARMED && get_weapon()) {
-            torso_clip = "carry";
         }
         if ((torso_clip == StringName("walk_fwd") || torso_clip == StringName("fwd_unarmed")) &&
                 rig->get_legs_player()->get_current_animation() == qualified(torso_clip)) {
