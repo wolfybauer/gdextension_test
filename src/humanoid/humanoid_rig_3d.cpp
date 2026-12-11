@@ -1,6 +1,9 @@
 #include "humanoid/humanoid_rig_3d.hpp"
 
+#include "godot_cpp/classes/animation.hpp"
 #include "godot_cpp/classes/animation_player.hpp"
+
+#include <array>
 #include "godot_cpp/classes/bone_attachment3d.hpp"
 #include "godot_cpp/classes/look_at_modifier3d.hpp"
 #include "godot_cpp/classes/skeleton3d.hpp"
@@ -18,6 +21,41 @@ bool play_clip(AnimationPlayer *player, const StringName &clip, double blend, do
     }
     player->play(qualified, blend, speed);
     return true;
+}
+
+double closest_stride_time(const Ref<Animation> &previous, double previous_time, const Ref<Animation> &next) {
+    const std::array<NodePath, 4> stride_bones = {
+        NodePath("%GeneralSkeleton:LeftUpperLeg"), NodePath("%GeneralSkeleton:LeftLowerLeg"),
+        NodePath("%GeneralSkeleton:RightUpperLeg"), NodePath("%GeneralSkeleton:RightLowerLeg"),
+    };
+    std::array<Quaternion, 4> previous_pose;
+    std::array<int, 4> next_tracks;
+    for (size_t i = 0; i < stride_bones.size(); ++i) {
+        const int previous_track = previous->find_track(stride_bones[i], Animation::TYPE_ROTATION_3D);
+        next_tracks[i] = next->find_track(stride_bones[i], Animation::TYPE_ROTATION_3D);
+        if (previous_track < 0 || next_tracks[i] < 0) {
+            return previous_time / previous->get_length() * next->get_length();
+        }
+        previous_pose[i] = previous->rotation_track_interpolate(previous_track, previous_time);
+    }
+
+    // Walk and run cycles can start on different feet. Match the leg pose once at the gait change.
+    constexpr int SAMPLES = 24;
+    double best_score = -1.0;
+    double best_time = 0.0;
+    for (int sample = 0; sample < SAMPLES; ++sample) {
+        const double time = next->get_length() * sample / SAMPLES;
+        double score = 0.0;
+        for (size_t i = 0; i < stride_bones.size(); ++i) {
+            const Quaternion rotation = next->rotation_track_interpolate(next_tracks[i], time);
+            score += Math::abs(rotation.dot(previous_pose[i]));
+        }
+        if (score > best_score) {
+            best_score = score;
+            best_time = time;
+        }
+    }
+    return best_time;
 }
 
 AnimationPlayer *add_layer(Node3D *model, const StringName &name, const Ref<AnimationLibrary> &library) {
@@ -128,11 +166,37 @@ bool HumanoidRig3D::play_locomotion(const Vector2 &local_motion, const StringNam
     } else if (!Math::is_zero_approx(local_motion.y)) {
         prefix = local_motion.y > 0.0f ? "fwd_" : "back_";
     }
-    const String clip = prefix + String(stance);
-    if (legs && legs->is_playing() && legs->get_current_animation() == StringName(String("main/") + clip)) {
-        return true;
+    const String run_clip = prefix + String(stance);
+    const float strength = local_motion.length();
+    if (!legs) {
+        return false;
     }
-    return play_legs(StringName(clip), blend, 1.0);
+    if (local_motion.is_zero_approx()) {
+        return play_legs(StringName(run_clip), blend, 1.0);
+    }
+
+    // Give the gait change a small dead band so a steady stick does not restart the blend.
+    const StringName previous_name = legs->get_current_animation();
+    const bool walking = String(previous_name).begins_with("main/walk_");
+    const float run_threshold = walking ? 0.69f : 0.55f;
+    const String walk_clip = "walk_" + prefix.trim_suffix("_");
+    const bool next_is_walk = strength < run_threshold && legs->has_animation(StringName("main/" + walk_clip));
+    const StringName clip = next_is_walk ? walk_clip : run_clip;
+    const double cadence = next_is_walk ? Math::clamp(double(strength) / 0.50, 0.45, 1.35) :
+            Math::clamp(double(strength), 0.65, 1.0);
+
+    const bool gait_changed = walking != next_is_walk && (walking || previous_name == StringName("main/" + run_clip));
+    const StringName next_name = String("main/") + String(clip);
+    if (!gait_changed || !legs->has_animation(previous_name) || !legs->has_animation(next_name)) {
+        return play_legs(clip, blend, cadence);
+    }
+
+    const Ref<Animation> previous = legs->get_animation(previous_name);
+    const Ref<Animation> next = legs->get_animation(next_name);
+    const double entry = closest_stride_time(previous, legs->get_current_animation_position(), next);
+    play_legs(clip, MAX(blend, 0.28), cadence);
+    legs->seek(entry);
+    return true;
 }
 
 bool HumanoidRig3D::mount_weapon(Node3D *weapon, bool equipped) {

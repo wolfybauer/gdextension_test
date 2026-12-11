@@ -10,9 +10,9 @@ const Interactions = preload("courtyard_interactions.gd")
 const Yard = preload("courtyard_props.gd")
 const LEVEL_SCENES := [
 	"res://humanoid_demo/humanoid_demo.tscn",
+	"res://humanoid_demo/level_mechanics_workshop.tscn",
 	"res://humanoid_demo/level_solstice.tscn",
 	"res://humanoid_demo/level_wicked_night.tscn",
-	"res://humanoid_demo/level_mechanics_workshop.tscn",
 	"res://humanoid_demo/level_torture_pit.tscn",
 	"res://humanoid_demo/level_ghost_quarter.tscn",
 	"res://humanoid_demo/level_the_outlands.tscn",
@@ -33,6 +33,10 @@ const PSX_POOL := "res://humanoid_demo/psx_characters"
 @export_range(0.0, 0.5, 0.01, "suffix:s") var camera_follow_time := 0.2
 ## Vertical camera follow time in seconds. Higher values soften height changes such as stairs. Zero follows immediately.
 @export_range(0.0, 0.5, 0.01, "suffix:s") var camera_vertical_follow_time := 0.32
+## Radial deadzone for both gamepad sticks. Travel above this threshold maps to the full input range.
+@export_range(0.0, 0.5, 0.01) var gamepad_deadzone := 0.18
+## Aim as soon as the right stick moves. Disable to require the left trigger for firearm aim. Melee and unarmed aiming still follow the right stick.
+@export var gamepad_auto_aim := true
 ## Ambient light energy applied to imported levels.
 @export_range(0.0, 2.0, 0.05) var imported_ambient_energy := 0.75
 
@@ -62,6 +66,7 @@ const PSX_POOL := "res://humanoid_demo/psx_characters"
 @onready var controller: HumanoidController3D = player.controller
 var model_index := 0
 var throw_preview := false
+var gamepad_attack_held := false
 var interactions: Interactions
 var appearance_rng := RandomNumberGenerator.new()
 var enemy_models: Array[String] = []
@@ -98,6 +103,7 @@ func _ready() -> void:
 		interactions = Interactions.new()
 		add_child(interactions)
 		interactions.ignition_requested.connect(yard.ignite_crates)
+	Input.joy_connection_changed.connect(func(_device: int, _connected: bool) -> void: _update_controls())
 	_update_controls()
 	_update_health()
 	appearance_rng.randomize()
@@ -114,6 +120,9 @@ func _ready() -> void:
 
 func _update_controls() -> void:
 	$Controls.text = "%s  •  %s  |  1 Pistol  2 Revolver  3 Shotgun  4 SMG  5 Knife  6 Bat  7 Grenade%s\nWASD Move  •  Arrows Aim  •  Space Attack  •  E Reload  •  Shift Jump  •  Tab Swap model  •  R Spawn enemy  •  Hold/release G Throw  •  F Interact  •  K Grip tuner  •  F9 Change level  •  Scroll Zoom" % [MODELS[model_index].name, Loadout.WEAPONS[player.weapon_index].name if player.weapon else "Unarmed", "  •  H Hazards" if yard else ""]
+	if not Input.get_connected_joypads().is_empty():
+		var aim_control := "Right stick Aim" if gamepad_auto_aim else "LT Aim gun  •  Right stick Face"
+		$Controls.text += "\nLeft stick Move  •  %s  •  RT Attack  •  South Jump  •  West Reload  •  North Interact  •  LB/RB Cycle weapon" % aim_control
 
 func _update_health() -> void:
 	$Health.text = "Health %d / %d%s" % [player.health, player.max_health, last_damage]
@@ -170,16 +179,49 @@ func _respawn() -> void:
 	last_damage = ""
 	_update_health()
 
+func _gamepad_stick(x_axis: JoyAxis, y_axis: JoyAxis) -> Vector2:
+	var strongest := Vector2.ZERO
+	for device in Input.get_connected_joypads():
+		var stick := Vector2(Input.get_joy_axis(device, x_axis), Input.get_joy_axis(device, y_axis))
+		var magnitude := stick.length()
+		if magnitude > gamepad_deadzone and magnitude > strongest.length():
+			strongest = stick
+	var strength := clampf((strongest.length() - gamepad_deadzone) / (1.0 - gamepad_deadzone), 0.0, 1.0)
+	return strongest.normalized() * strength
+
+func _gamepad_trigger_pressed(axis: JoyAxis) -> bool:
+	for device in Input.get_connected_joypads():
+		if Input.get_joy_axis(device, axis) > 0.5:
+			return true
+	return false
+
 func _read_input() -> void:
 	var right := camera.global_basis.x
 	var ground_right := Vector2(right.x, right.z).normalized()
 	var ground_down := Vector2(-ground_right.y, ground_right.x)
 	var move := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	var aim := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	# The built-in UI directions also bind the left stick, so read keyboard aim directly.
+	var aim := Vector2(
+		int(Input.is_physical_key_pressed(KEY_RIGHT)) - int(Input.is_physical_key_pressed(KEY_LEFT)),
+		int(Input.is_physical_key_pressed(KEY_DOWN)) - int(Input.is_physical_key_pressed(KEY_UP))).limit_length()
+	if move.is_zero_approx():
+		move = _gamepad_stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y)
+	var world_aim := ground_right * aim.x + ground_down * aim.y
+	var stick := _gamepad_stick(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y)
+	var look := ground_right * stick.x + ground_down * stick.y
+	if world_aim.is_zero_approx():
+		if gamepad_auto_aim or not controller.has_firearm_weapon():
+			world_aim = look
+		elif _gamepad_trigger_pressed(JOY_AXIS_TRIGGER_LEFT):
+			world_aim = look
+			if world_aim.is_zero_approx():
+				var facing := controller.get_attack_direction()
+				world_aim = Vector2(facing.x, facing.z)
 	controller.set_input(
 		ground_right * move.x + ground_down * move.y,
-		ground_right * aim.x + ground_down * aim.y,
-		Input.is_physical_key_pressed(KEY_SPACE) and not throw_preview)
+		world_aim,
+		(Input.is_physical_key_pressed(KEY_SPACE) or _gamepad_trigger_pressed(JOY_AXIS_TRIGGER_RIGHT)) and not throw_preview,
+		look)
 
 func _setup_imported_camera() -> void:
 	var atmosphere := Environment.new()
@@ -230,12 +272,29 @@ func _physics_process(delta: float) -> void:
 		FadeFloor3D.check_fade_objects(tree, player, 2.0)
 	if player.health > 0 and player.global_position.y < -12.0:
 		_respawn()
+	var attack_pressed := _gamepad_trigger_pressed(JOY_AXIS_TRIGGER_RIGHT)
 	if player.health > 0:
 		_read_input()
+		if attack_pressed and not gamepad_attack_held and not throw_preview:
+			controller.attack()
+	gamepad_attack_held = attack_pressed
 	player.step(delta)
 	player.preview_throw(throw_preview)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.pressed and player.health > 0:
+		match event.button_index:
+			JOY_BUTTON_A:
+				controller.jump()
+			JOY_BUTTON_X:
+				_read_input()
+				controller.reload()
+			JOY_BUTTON_Y:
+				_interact()
+			JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER:
+				var direction := 1 if event.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1
+				player.equip_weapon(posmod(player.weapon_index + direction, Loadout.WEAPONS.size()))
+		return
 	if not event is InputEventMouseButton or not event.pressed or camera.projection != Camera3D.PROJECTION_ORTHOGONAL:
 		return
 	var factor: float

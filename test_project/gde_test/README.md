@@ -23,6 +23,9 @@ Start with a skinned FBX or glTF model with one humanoid skeleton. If you have a
 
 From a player input script or NPC brain, send movement and aim as world X/Z vectors. Use zero aim to follow movement and stow the weapon. The humanoid runs a physics step automatically. Set **Automatic Step** off and call `step(delta)` after `set_input` if your game owns the tick order.
 
+
+Pass analog movement vectors with lengths from zero to one. Movement magnitude controls speed and the rig crossfades between idle, walk, and run. When aiming, partial movement uses directional walk clips while the upper body stays on the aim pose. In the demo, the left stick moves, the right stick aims, and the right trigger attacks. The south face button jumps, west reloads, north interacts, and the shoulder buttons cycle weapons. Tune **Gamepad Deadzone** on the demo scene root to compensate for stick drift. Disable **Gamepad Auto Aim** on that same node to require the left trigger for firearm aim. Without it, the right stick turns the character and uses the unarmed aim stance during movement while the gun stays stowed. Unarmed and melee aiming follow the right stick in either setting.
+
 ```gdscript
 @onready var actor: Humanoid3D = $Humanoid3D
 
@@ -43,6 +46,8 @@ Humanoids are in the `humanoid` group by default. Set **Attack Target Group** to
 The rig-only scene, `assets/humanoid/humanoid.tscn`, and the native `HumanoidController3D` are available for custom setups.
 
 ## Start a TrenchBroom level
+
+See the [Humanoid Sandbox level authoring manual](../trenchbroom/MANUAL.md) for the full entity reference, build workflow, and mechanics test layouts.
 
 1. Copy `test_project/gde_test/`, `test_project/addons/func_godot/`, and `test_project/trenchbroom/` from this repository into the same relative locations under your new Godot project root. For example, the map settings should appear at `res://trenchbroom/map_settings.tres`. Enable **FuncGodot** under **Project Settings → Plugins** and let Godot finish importing. Keep the LibreQuake notices with the included textures and maps.
 2. Copy the **contents** of `trenchbroom/profile/` into TrenchBroom’s user games directory under `HumanoidSandbox/`. On this machine that is `~/.TrenchBroom/games/HumanoidSandbox/`. Restart TrenchBroom, choose **Humanoid Sandbox**, and set its **Game Path** to the new project’s `trenchbroom/` folder. Choose **Valve** when creating the map.

@@ -8,6 +8,7 @@
 [node name="HumanoidDemo" type="Node3D" unique_id=1832707396]
 script = ExtResource("1")
 camera_vertical_follow_time = 0.3
+gamepad_auto_aim = false
 imported_ambient_energy = 0.1
 
 [node name="Level" parent="." unique_id=333396789 instance=ExtResource("5")]

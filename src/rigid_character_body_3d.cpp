@@ -291,10 +291,14 @@ void RigidCharacterBody3D::move_and_slide() {
 
     Vector3 lin_vel = get_linear_velocity();
     Vector3 hor_vel = Vector3(lin_vel.x, 0.0f, lin_vel.z);
-    float drag_scale = hor_vel.length() / target_speed;
-    Vector3 drag_force = move_mag * drag_scale * -hor_vel.normalized();
-
-    apply_force(move_force + drag_force);
+    if (target_speed <= CMP_EPSILON) {
+        return;
+    }
+    const Vector3 drag_force = -hor_vel * (move_mag / target_speed);
+    // Bound the feedback at very low analog speeds so it can settle within a physics tick.
+    const float speed_change = _state ? acceleration_magnitude * _state->get_step() : 0.0f;
+    const float response = speed_change > target_speed ? target_speed / speed_change : 1.0f;
+    apply_force((move_force + drag_force) * response);
 }
 
 Vector3 RigidCharacterBody3D::modify_move_force(Vector3 force) {

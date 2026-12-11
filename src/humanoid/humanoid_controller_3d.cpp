@@ -96,9 +96,10 @@ void HumanoidController3D::configure_weapon(Node3D *weapon, WeaponStyle new_styl
     update_weapon_mount();
 }
 
-void HumanoidController3D::set_input(const Vector2 &new_move, const Vector2 &new_aim, bool held) {
+void HumanoidController3D::set_input(const Vector2 &new_move, const Vector2 &new_aim, bool held, const Vector2 &new_look) {
     move = new_move.limit_length();
     aim = new_aim.limit_length();
+    look = new_look.limit_length();
     trigger_held = held;
     const bool next_aiming = !aim.is_zero_approx();
     if (next_aiming == aiming) {
@@ -133,7 +134,7 @@ void HumanoidController3D::step(double seconds, bool animate) {
     const bool committed_swing = action == Action::BAT_SWING || action == Action::THROW ||
             action == Action::MELEE || action == Action::INTERACT;
     const Vector2 facing = committed_swing ? Vector2(swing_direction.x, swing_direction.z) :
-            (aiming ? aim : movement);
+            (aiming ? aim : (look.is_zero_approx() ? movement : look));
     const float weight = 1.0f - Math::pow(0.85f, delta * 60.0f);
 
     move_body(aiming ? movement * aim_move_speed_multiplier : movement, weight, delta);
@@ -460,11 +461,11 @@ Vector3 HumanoidController3D::get_attack_direction() const {
 void HumanoidController3D::update_aim() {
     const AimProfile &profile = AIM_PROFILES[active_style()];
     if (action == Action::THROW || action == Action::INTERACT || action == Action::MELEE ||
-            action == Action::BAT_SWING || (!aiming && recoil_left <= 0.0f) || !profile.use_chest) {
+            action == Action::BAT_SWING || (!aiming && !has_look_stance() && recoil_left <= 0.0f) || !profile.use_chest) {
         rig->clear_aim();
         return;
     }
-    const Vector3 direction = get_attack_direction();
+    const Vector3 direction = has_look_stance() ? Vector3(look.x, 0, look.y).normalized() : get_attack_direction();
     const float yaw = reversed ? profile.reversed_yaw : profile.normal_yaw;
     const float weight = recoil_left / RECOIL_DURATION;
     const Vector2 adjusted = Vector2(direction.x, direction.z).rotated(
@@ -512,23 +513,46 @@ void HumanoidController3D::update_animation() {
                 rig->play_legs(action_clip, 0.08, throwing ? THROW_SPEED : 1.0)) {
             legs->seek(rig->get_torso_player()->get_current_animation_position());
         }
-    } else if (aiming || swinging_bat || throwing || smashing) {
-        const Vector2 forward = swinging_bat || throwing || smashing ? Vector2(swing_direction.x, swing_direction.z) : aim.normalized();
+    } else if (aiming || has_look_stance() || swinging_bat || throwing || smashing) {
+        const Vector2 forward = swinging_bat || throwing || smashing ?
+                Vector2(swing_direction.x, swing_direction.z) : (aiming ? aim : look).normalized();
         const Vector2 right(-forward.y, forward.x);
         const StringName legs_stance = throwing ? "unarmed" :
                 (swinging_bat || smashing || (active_style() == BAT && !move.is_zero_approx()) ? "twohand" : profile.stance);
         rig->play_locomotion(Vector2(move.dot(right), move.dot(forward)), legs_stance, 0.15);
+    } else if (!move.is_zero_approx()) {
+        rig->play_locomotion(Vector2(0.0f, move.length()), "unarmed", 0.15);
+        if (rig->get_legs_player()->get_current_animation() == qualified("walk_fwd")) {
+            torso_clip = "walk_fwd";
+        }
     } else {
         play_loop(rig->get_legs_player(), torso_clip);
     }
     if (action == Action::LOCOMOTION) {
-        if (aiming || recoil_left > 0.0f) {
+        if (aiming || has_look_stance() || recoil_left > 0.0f) {
             torso_clip = String("aim_") + profile.stance;
         }
         if (style == UNARMED && get_weapon()) {
             torso_clip = "carry";
         }
-        play_loop(rig->get_torso_player(), torso_clip);
+        if ((torso_clip == StringName("walk_fwd") || torso_clip == StringName("fwd_unarmed")) &&
+                rig->get_legs_player()->get_current_animation() == qualified(torso_clip)) {
+            AnimationPlayer *torso = rig->get_torso_player();
+            const StringName previous_clip = torso->get_current_animation();
+            const bool starting_clip = previous_clip != qualified(torso_clip);
+            const bool gait_changed = starting_clip &&
+                    (previous_clip == qualified("walk_fwd") || previous_clip == qualified("fwd_unarmed"));
+            const double cadence = torso_clip == StringName("walk_fwd") ?
+                    Math::clamp(double(move.length()) / 0.50, 0.45, 1.35) :
+                    Math::clamp(double(move.length()), 0.65, 1.0);
+            if (rig->play_torso(torso_clip, gait_changed ? 0.28 : 0.15, cadence) && starting_clip) {
+                const AnimationPlayer *legs = rig->get_legs_player();
+                const double phase = legs->get_current_animation_position() / legs->get_current_animation_length();
+                torso->seek(phase * torso->get_current_animation_length());
+            }
+        } else {
+            play_loop(rig->get_torso_player(), torso_clip);
+        }
     }
 }
 
@@ -581,8 +605,16 @@ void HumanoidController3D::on_torso_finished(const StringName &clip) {
     }
 }
 
+bool HumanoidController3D::has_firearm_weapon() const {
+    return style == PISTOL || style == LONG_GUN;
+}
+
 bool HumanoidController3D::has_firearm() const {
-    return aiming && (style == PISTOL || style == LONG_GUN);
+    return aiming && has_firearm_weapon();
+}
+
+bool HumanoidController3D::has_look_stance() const {
+    return !aiming && !look.is_zero_approx() && !move.is_zero_approx();
 }
 
 HumanoidController3D::WeaponStyle HumanoidController3D::active_style() const {
@@ -609,7 +641,8 @@ void HumanoidController3D::_bind_methods() {
     ClassDB::bind_method(D_METHOD("configure", "body", "rig"), &HumanoidController3D::configure);
     ClassDB::bind_method(D_METHOD("configure_weapon", "weapon", "style", "cooldown", "automatic", "recoil", "reversed", "spread_degrees"),
             &HumanoidController3D::configure_weapon, DEFVAL(0.0f));
-    ClassDB::bind_method(D_METHOD("set_input", "move", "aim", "trigger_held"), &HumanoidController3D::set_input, DEFVAL(false));
+    ClassDB::bind_method(D_METHOD("has_firearm_weapon"), &HumanoidController3D::has_firearm_weapon);
+    ClassDB::bind_method(D_METHOD("set_input", "move", "aim", "trigger_held", "look"), &HumanoidController3D::set_input, DEFVAL(false), DEFVAL(Vector2()));
     ClassDB::bind_method(D_METHOD("step", "delta", "animate"), &HumanoidController3D::step, DEFVAL(true));
     ClassDB::bind_method(D_METHOD("set_aim_error", "degrees"), &HumanoidController3D::set_aim_error);
     ClassDB::bind_method(D_METHOD("react_to_hit", "direction", "knockback_speed", "recovery_seconds"),
