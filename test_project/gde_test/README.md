@@ -80,3 +80,9 @@ Humanoids join the `humanoid` group through the packaged actor scene. Add other 
 | `assets/cutaway/` | Brush classification, camera probes, story membership, and dithered coverage. |
 | `assets/blood/` and `assets/fire/` | Particle scenes and shaders used by the native blood and fire components. |
 | `gde_test.gdextension` and `bin/` | Godot loads the platform library here. In the source repository, native class registration starts in `src/register_types.cpp`. |
+
+## Retro display
+
+The humanoid demo starts with the retro effect enabled. Press **F8** to toggle it. Select **RetroDisplay** in the scene tree or Remote Inspector to adjust **Pixel Size**, **Color Levels**, and **Dither Strength**. The default is 3-pixel blocks, 16 brightness levels per RGB channel, and 0.45 dithering.
+
+Instance `res://gde_test/assets/retro/retro_display.tscn` in another scene to reuse the effect. It processes the gameplay view on canvas layer −1, so the default canvas layer can draw the HUD at full resolution.

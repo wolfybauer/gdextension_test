@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://gde_test/assets/humanoid/humanoid_3d.tscn" id="2"]
 [ext_resource type="PackedScene" uid="uid://cymglhtsfnbjo" path="res://humanoid_demo/psx_characters/extras/male/Character_Sheriff_N.fbx" id="3"]
 [ext_resource type="PackedScene" path="res://humanoid_demo/meleeguy_level/level.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://gde_test/assets/retro/retro_display.tscn" id="6_retro"]
 
 [node name="HumanoidDemo" type="Node3D" unique_id=1832707396]
 script = ExtResource("1")
@@ -44,3 +45,5 @@ text = "1 Pistol  2 Revolver  3 Shotgun  4 SMG  5 Knife  6 Bat"
 [node name="Health" type="Label" parent="." unique_id=1532907771]
 offset_left = 16.0
 offset_top = 62.0
+
+[node name="RetroDisplay" parent="." unique_id=77872879 instance=ExtResource("6_retro")]

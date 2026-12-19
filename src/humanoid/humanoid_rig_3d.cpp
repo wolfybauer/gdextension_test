@@ -178,7 +178,7 @@ bool HumanoidRig3D::play_locomotion(const Vector2 &local_motion, const StringNam
     // Give the gait change a small dead band so a steady stick does not restart the blend.
     const StringName previous_name = legs->get_current_animation();
     const bool walking = String(previous_name).begins_with("main/walk_");
-    const float run_threshold = walking ? 0.69f : 0.55f;
+    const float run_threshold = walking ? 0.9f : 0.8f;
     const String walk_clip = "walk_" + prefix.trim_suffix("_");
     const bool next_is_walk = strength < run_threshold && legs->has_animation(StringName("main/" + walk_clip));
     const StringName clip = next_is_walk ? walk_clip : run_clip;

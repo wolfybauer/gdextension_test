@@ -167,3 +167,6 @@ nbdist/
 
 
 resume.sh
+
+# TrenchBroom autosaves
+/test_project/trenchbroom/maps/autosave/

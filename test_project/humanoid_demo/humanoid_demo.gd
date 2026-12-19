@@ -131,7 +131,7 @@ func _update_controls() -> void:
 		if player.throw_inventory.has(throw_slot):
 			throwable += " ×%d" % player.throw_inventory[throw_slot]
 	var throw_label := "Throwing" if throw_preview else "Throwable"
-	$Controls.text = "%s  •  %s  •  %s %s  |  1–6 Primary weapons%s\nWASD Move  •  Arrows Aim  •  Space Attack  •  E Reload  •  Shift Jump  •  Tab Swap model  •  R Spawn enemy  •  Hold/release G Throw (Q/E Select)  •  F Interact  •  K Grip tuner  •  F9 Change level  •  Scroll Zoom" % [MODELS[model_index].name, primary, throw_label, throwable, "  •  H Hazards" if yard else ""]
+	$Controls.text = "%s  •  %s  •  %s %s  |  1–6 Primary weapons%s\nWASD Move  •  Arrows Aim  •  Space Attack  •  E Reload  •  Shift Jump  •  Tab Swap model  •  R Spawn enemy  •  Hold/release G Throw (Q/E Select)  •  F Interact  •  K Grip tuner  •  F9 Change level  •  F8 Retro  •  Scroll Zoom" % [MODELS[model_index].name, primary, throw_label, throwable, "  •  H Hazards" if yard else ""]
 	if not Input.get_connected_joypads().is_empty():
 		var aim_control := "Right stick Aim" if gamepad_auto_aim else "LT Aim gun  •  Right stick Face"
 		$Controls.text += "\nLeft stick Move  •  %s  •  RT Attack  •  South Jump  •  West Reload  •  North Interact" % aim_control
@@ -389,6 +389,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or event.echo:
+		return
+	if event.pressed and event.physical_keycode == KEY_F8:
+		$RetroDisplay.enabled = not $RetroDisplay.enabled
 		return
 	if event.pressed and event.physical_keycode == KEY_F9:
 		get_tree().change_scene_to_file(LEVEL_SCENES[(level_index + 1) % LEVEL_SCENES.size()])
